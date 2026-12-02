@@ -4,7 +4,25 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rovs-pay-api.onrender.com http://127.0.0.1:8790; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<style>html.framed body{display:none}</style>
+<style>html.framed body{display:none}
+/* payment ways */
+.way{border:1px solid rgba(42,22,7,.14);border-radius:16px;padding:14px;margin-top:12px;background:#fffaf0}
+.tabs[hidden],.way[hidden],.open-apps[hidden]{display:none!important}
+.way-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.way-h b{font-size:15px;color:#2a1607}
+.way-n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#2a1607;font:800 12px/1 var(--sans)}
+.way-tag{font-style:normal;font-size:11px;font-weight:700;color:#11683a;background:rgba(37,211,102,.14);border-radius:999px;padding:2px 8px;margin-left:auto}
+.way-tag.warn{color:#8a5a00;background:rgba(230,184,92,.22)}
+.way-steps{margin:8px 0 4px 18px;padding:0;font-size:13px;color:#5a4632;line-height:1.5}
+.way-p{font-size:13px;color:#5a4632;margin:0 0 10px}
+.open-apps,.link-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.open-apps span{font-size:12px;color:#7a6342;font-weight:700}
+.oa,.ulink{border:1px solid rgba(42,22,7,.25);background:#fff;color:#2a1607;border-radius:999px;padding:8px 14px;font:700 13px/1 var(--sans);text-decoration:none;cursor:pointer}
+.ulink{background:#2a1607;color:#ffe3a1;border-color:transparent}
+#timer,#expBox{display:none!important}
+#st2 .qr-box{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+#st2 .qr-side p{font-size:13px;color:#5a4632;margin:0 0 8px}
+</style>
 <script>if(window.top!==window.self){document.documentElement.className+=' framed';try{window.top.location=window.self.location}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Rovs Productions · Jewellery App</title>
@@ -730,72 +748,67 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
         <h3>Pay <span id="pAmt">₹5,000</span></h3>
         <div class="timer" id="timer" hidden><span class="tdot"></span>QR valid for <b id="tLeft">10:00</b><span class="tbar"><i id="tBar"></i></span></div>
         <div class="exact" id="exactNote" hidden>Pay the <b>exact amount</b> shown. Leave the note as it is, so we can match this payment to your order.</div>
-        <div class="exact" id="inAppBox" hidden><b>You're inside Instagram or another app.</b> UPI buttons close this page from here. Tap <b>Open in Chrome</b>, or pay with the QR / UPI ID below.<div style="margin-top:8px"><button type="button" class="btn btn-gold sm" id="openChrome">Open in Chrome</button></div></div>
+        <div class="exact" id="inAppBox" hidden><b>You're inside Instagram / WhatsApp.</b> Payment links don't work here. Use <b>Pay to UPI ID</b> below (works here), or tap <b>Open in Chrome</b>.<div style="margin-top:8px"><button type="button" class="btn btn-gold sm" id="openChrome">Open in Chrome</button></div></div>
         <div class="expired" id="expBox" hidden><b>This QR has expired</b><p>Tap below for a fresh QR, or restart payment for a brand-new order.</p><div class="ask-row"><button class="btn btn-gold sm" id="renew">Get a new QR</button><button type="button" class="btn btn-line sm" id="restartExp">Restart again</button></div></div>
-        <div class="restart-bar">
-          <button type="button" class="btn btn-line sm" id="restartPay">↻ Restart payment again</button>
-          <span>Fresh order · new QR · same shop details</span>
-        </div>
-        <p class="sub" id="paySub">Choose how you want to pay.</p>
-        <div class="tabs" role="tablist">
-          <button class="tab" role="tab" id="tApps" aria-selected="true" aria-controls="pnApps">UPI apps</button>
-          <button class="tab" role="tab" id="tQr" aria-selected="false" aria-controls="pnQr">Scan QR</button>
-          <button class="tab" role="tab" id="tId" aria-selected="false" aria-controls="pnId">UPI ID</button>
-        </div>
-        <div id="pnApps" role="tabpanel" aria-labelledby="tApps">
-          <div class="apps">
-            <button type="button" class="app" data-app="gpay"><span class="ic gpay" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#4285F4" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.5l6.9-6.9C35.9 2.1 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l8 6.2C12.5 13.1 17.8 9.5 24 9.5z"/><path fill="#34A853" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.7 7l7.6 5.9c4.4-4.1 7-10.1 7-17.4z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.5-.8-3.1-.8-4.5s.3-3 .8-4.5l-8-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.7l8-6.2z"/><path fill="#EA4335" d="M24 48c6.3 0 11.6-2.1 15.5-5.7l-7.6-5.9c-2.1 1.4-4.8 2.3-7.9 2.3-6.2 0-11.5-3.6-13.4-9.6l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg></span><span>GPay<small>Tap to open</small></span></button>
-            <button type="button" class="app" data-app="phonepe"><span class="ic phonepe" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#fff" d="M30.2 8.4c-1.3-.6-2.8-.4-3.9.5L14.8 19.1c-.8.7-.9 1.9-.2 2.7l3.2 3.7c.7.8 1.9.9 2.7.2l5.1-4.3v12.1c0 1.1.9 2 2 2h4.4c1.1 0 2-.9 2-2V15c0-2.7-1.6-5.1-3.8-6.6z"/><circle cx="18.2" cy="12.2" r="3.2" fill="#fff"/></svg></span><span>PhonePe<small>Tap to open</small></span></button>
-            <button type="button" class="app" data-app="paytm"><span class="ic paytm" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#fff" d="M10 14h6.2c4.8 0 7.9 2.5 7.9 6.8 0 4.5-3.3 7.2-8.3 7.2H16v6.5H10V14zm6.1 9.8c2 0 3.2-1.1 3.2-2.9s-1.2-2.8-3.2-2.8H16v5.7h.1zM28.4 14H42v5.1h-7.5v15.4h-6.1V14z"/></svg></span><span>Paytm<small>Tap to open</small></span></button>
-            <button type="button" class="app" data-app="bhim"><span class="ic bhim" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#F47721" d="M8 8h32v10.7H8z"/><path fill="#fff" d="M8 18.7h32V29.3H8z"/><path fill="#128807" d="M8 29.3h32V40H8z"/><circle cx="24" cy="24" r="5.2" fill="#000088"/><circle cx="24" cy="24" r="2.2" fill="#fff"/></svg></span><span>BHIM<small>Tap to open</small></span></button>
-            <button type="button" class="app any" data-app="any"><span class="ic any" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#e6b85c" d="M24 6c9.9 0 18 8.1 18 18s-8.1 18-18 18S6 33.9 6 24 14.1 6 24 6zm0 6c-6.6 0-12 5.4-12 12s5.4 12 12 12 12-5.4 12-12-5.4-12-12-12zm-1.5 5h3v7.2l5.1 5.1-2.1 2.1-6-6V17z"/></svg></span>Scan QR / other UPI app</button>
+        <p class="sub" id="paySub">Pay from any UPI app in 1 minute, then tap <b>I have paid</b> below.</p>
+        <div class="tabs" hidden style="display:none"><button class="tab" id="tApps" type="button"></button><button class="tab" id="tQr" type="button"></button><button class="tab" id="tId" type="button"></button></div>
+
+        <section class="way" id="pnId" aria-labelledby="wayIdH">
+          <div class="way-h"><span class="way-n">1</span><b id="wayIdH">Pay to UPI ID</b><em class="way-tag">Works on every phone</em></div>
+          <div class="vpa"><div><span>UPI ID</span><b>7355757202@hdfc</b></div><button type="button" class="mini" data-copy="7355757202@hdfc"><svg><use href="#copy"/></svg>Copy</button></div>
+          <div class="vpa"><div><span>Amount</span><b id="idAmt">₹5,000</b></div><button type="button" class="mini" id="copyAmt"><svg><use href="#copy"/></svg>Copy</button></div>
+          <div class="vpa"><div><span>Note (optional)</span><b id="idNote">—</b></div><button type="button" class="mini" id="copyNote"><svg><use href="#copy"/></svg>Copy</button></div>
+          <ol class="way-steps">
+            <li>Copy the UPI ID above</li>
+            <li>Open your UPI app → <b>Pay UPI ID</b> (or <b>To UPI ID / Pay anyone</b>) → paste</li>
+            <li>Check the name is <b>PARAMANAND PANDEY</b>, enter the amount, pay</li>
+          </ol>
+          <div class="open-apps" id="openApps">
+            <span>Open app:</span>
+            <button type="button" class="oa" data-open="gpay">GPay</button>
+            <button type="button" class="oa" data-open="phonepe">PhonePe</button>
+            <button type="button" class="oa" data-open="paytm">Paytm</button>
+            <button type="button" class="oa" data-open="bhim">BHIM</button>
           </div>
-          <div class="best-pay" id="bestPay">
-            <b>Or pay to mobile (very reliable)</b>
-            <p>GPay/PhonePe → To mobile → <b>73557 57202</b> · amount <b id="bestAmt">₹5,000</b> · note <b id="bestNote">—</b></p>
-            <div class="best-row">
-              <button type="button" class="mini" data-copy="7355757202" data-label="Number copied">Copy 73557 57202</button>
-              <button type="button" class="mini" id="copyBestAmt">Copy amount</button>
-              <button type="button" class="mini" id="copyBestNote">Copy note</button>
-            </div>
-          </div>
-        </div>
-        <div id="pnQr" role="tabpanel" aria-labelledby="tQr" hidden>
+        </section>
+
+        <section class="way" id="pnQr" aria-labelledby="wayQrH">
+          <div class="way-h"><span class="way-n">2</span><b id="wayQrH">Scan QR</b><em class="way-tag" id="qrTag">Best on computer</em></div>
           <div class="qr-box">
-            <div class="qr-frame"><canvas id="qr" width="216" height="216" aria-label="UPI payment QR code"></canvas><span class="qr-scan"></span></div>
+            <div class="qr-frame"><canvas id="qr" width="216" height="216" aria-label="UPI payment QR code"></canvas></div>
             <div class="qr-side">
-              <b>Scan with GPay or PhonePe</b>
-              <ol><li>Open GPay or PhonePe</li><li>Tap <b>Scan</b> and point at this code</li><li>Check amount + name <b>PARAMANAND PANDEY</b>, then pay</li></ol>
-              <button class="mini" id="dlQr"><svg><use href="#dl"/></svg>Download QR</button>
-              <label class="simple-tg"><input type="checkbox" id="simpleQr"> App says “bank limit”? Use simple QR (you type the amount)</label>
+              <p id="qrHow">Open GPay, PhonePe or Paytm on your phone → <b>Scan</b> → point at this code.</p>
+              <button type="button" class="mini" id="dlQr"><svg><use href="#dl"/></svg>Save QR to phone</button>
+              <label class="simple-tg"><input type="checkbox" id="simpleQr"> App shows an error? Use a QR without amount (you type ₹ yourself)</label>
             </div>
           </div>
-        </div>
-        <div id="pnId" role="tabpanel" aria-labelledby="tId" hidden>
-          <div class="vpa"><div><span>UPI ID</span><b>7355757202@hdfc</b></div><button class="mini" data-copy="7355757202@hdfc"><svg><use href="#copy"/></svg>Copy</button></div>
-          <div class="vpa"><div><span>Or pay to mobile number (best for HDFC)</span><b>73557 57202</b></div><button class="mini" data-copy="7355757202" data-label="Number copied"><svg><use href="#copy"/></svg>Copy</button></div>
-          <div class="vpa"><div><span>Amount</span><b id="idAmt">₹5,000</b></div><button class="mini" id="copyAmt"><svg><use href="#copy"/></svg>Copy</button></div>
-          <div class="vpa"><div><span>Add this note</span><b id="idNote">—</b></div><button class="mini" id="copyNote"><svg><use href="#copy"/></svg>Copy</button></div>
-        </div>
+        </section>
+
+        <section class="way" id="pnApps" aria-labelledby="wayLinkH">
+          <div class="way-h"><span class="way-n">3</span><b id="wayLinkH">One-tap pay</b><em class="way-tag warn">May be blocked by some banks</em></div>
+          <p class="way-p">Opens your UPI app with the amount filled. If the app says <i>declined</i> or <i>bank limit</i>, your money is safe: use option 1 instead.</p>
+          <div class="link-row" id="upiLinks"></div>
+        </section>
+
+        <div class="exact" id="inAppTip" hidden></div>
         <div class="ask" id="askBox" hidden role="alertdialog" aria-labelledby="askT">
           <b id="askT">Did the payment go through?</b>
-          <div class="ask-row"><button class="btn btn-gold sm" id="askYes">Yes, paid ✓</button><button class="btn btn-line sm" id="askNo">No, it failed</button><button class="btn btn-line sm" id="askNot">Not yet</button></div>
+          <div class="ask-row"><button type="button" class="btn btn-gold sm" id="askYes">Yes, paid ✓</button><button type="button" class="btn btn-line sm" id="askNo">No, it failed</button><button type="button" class="btn btn-line sm" id="askNot">Not yet</button></div>
         </div>
         <div class="fail" id="failBox" hidden>
-          <b>Payment failed? Money is safe. Use these in order:</b>
+          <b>Payment failed? Your money is safe.</b>
           <ol>
-            <li><b>Pay to mobile (fixes most HDFC “bank limit” errors):</b> GPay/PhonePe → To mobile → <b>73557 57202</b>. <button class="mini" data-copy="7355757202" data-label="Number copied">Copy number</button></li>
-            <li><b>Simple QR:</b> type the amount yourself in the app. <button class="mini" id="fQr">Show simple QR</button></li>
-            <li><b>“Request type not supported” (Tata Neu etc.):</b> that app can't take payment links. Use <b>GPay / PhonePe Scan QR</b> only.</li>
-            <li><b>“Bank limit” on ₹11 / small tests:</b> bank bug on intent/QR to personal UPI — ignore and pay via <b>To mobile</b>, or pay the full ₹5,000.</li>
-            <li><b>New payee cap:</b> first payment sometimes capped at ₹2,000. <button class="mini" id="fSplit">Pay ₹2,000 now</button></li>
-            <li><b>Still stuck?</b> <a id="fWa" target="_blank" rel="noopener">WhatsApp us</a> for bank-transfer details.</li>
+            <li>Use <b>option 1</b>: copy the UPI ID and pay with <b>Pay UPI ID</b> in GPay / PhonePe. This works when links are blocked.</li>
+            <li>Or scan a QR without amount and type the amount yourself. <button type="button" class="mini" id="fQr">Show that QR</button></li>
+            <li>First payment to a new person is sometimes capped at ₹2,000 by banks. <button type="button" class="mini" id="fSplit">Pay ₹2,000 now</button></li>
+            <li>Still stuck? <a id="fWa" target="_blank" rel="noopener">WhatsApp us</a> and we'll help.</li>
           </ol>
-          <div class="ask-row" style="margin-top:12px"><button type="button" class="btn btn-gold sm" id="restartFail">↻ Restart payment again</button></div>
-          <small>If money left your account but failed, UPI refunds it automatically within 1–3 working days.</small>
+          <small>If money left your account but the payment failed, UPI returns it automatically in 1–3 working days.</small>
+          <div class="ask-row" style="margin-top:10px"><button type="button" class="btn btn-line sm" id="restartFail">↻ Start a fresh payment</button></div>
         </div>
-        <button class="linkbtn" id="failOpen">Payment failed? Get help</button>
-        <div class="note"><svg><use href="#info"/></svg><span>Payee: <b>PARAMANAND PANDEY</b> · UPI <b>7355757202@hdfc</b>. Tap a UPI app above, or Scan QR. If an app fails, use To mobile <b>73557 57202</b>.</span></div>
+        <button type="button" class="linkbtn" id="failOpen">Payment failed? Get help</button>
+        <div class="restart-bar"><button type="button" class="btn btn-line sm" id="restartPay">↻ Start a fresh payment</button></div>
+        <div class="note"><svg><use href="#info"/></svg><span>You pay directly to <b>PARAMANAND PANDEY</b> (UPI 7355757202@hdfc). We never ask for your UPI PIN, OTP or card details.</span></div>
       </div>
 
       <!-- step 3 -->
@@ -963,8 +976,30 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   };
 
   window.__qrReady = () => { if (step === 3) drawQR(); };
-  const setTab = id => {
-    [['tApps','pnApps'],['tQr','pnQr'],['tId','pnId']].forEach(([t,p]) => { const on = t === id; $('#'+t).setAttribute('aria-selected', on); $('#'+p).hidden = !on; });
+  // Ways are always visible now; "setTab" just brings one into view.
+  const setTab = id => { const el = $({tApps: '#pnId', tQr: '#pnQr', tId: '#pnId'}[id] || '#pnId'); if (el && step === 3) el.scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+  const layoutWays = () => {
+    // phone: UPI ID first, QR second, link last. computer: QR first.
+    const idW = $('#pnId'), qrW = $('#pnQr'); if (isMobile) idW.after(qrW); else idW.before(qrW);
+    $('#pnApps').hidden = !isMobile || inApp; $('#openApps').hidden = !isMobile || inApp;
+    $('#qrTag').textContent = isMobile ? 'From another phone, or save it' : 'Best on computer';
+    $('#qrHow').innerHTML = isMobile
+      ? 'Scan from another phone. On <b>this</b> phone: tap <b>Save QR</b>, open GPay / PhonePe → <b>Scan</b> → gallery icon → pick the QR.'
+      : 'Open GPay, PhonePe or Paytm on your phone → <b>Scan</b> → point at this code.';
+    renderLinks();
+  };
+  const renderLinks = () => {
+    const box = $('#upiLinks'); if (!box) return; box.innerHTML = '';
+    const q = upiQuery();
+    // One real link per tap. No auto-chaining of schemes (that kicked people out of the site).
+    const links = isIOS
+      ? [['GPay', 'gpay://upi/pay?' + q], ['PhonePe', 'phonepe://pay?' + q], ['Paytm', 'paytmmp://pay?' + q]]
+      : [['Pay with UPI app', 'upi://pay?' + q]];
+    links.forEach(([label, href]) => {
+      const a = document.createElement('a'); a.className = 'ulink'; a.href = href; a.textContent = label; a.rel = 'noopener';
+      a.addEventListener('click', () => { saveCheckout(); launched = true; if (srv.id && srv.token) api(`/api/orders/${srv.id}/attempt`, {method: 'POST', body: JSON.stringify({token: srv.token, app: 'link-' + label})}).catch(() => {}); });
+      box.appendChild(a);
+    });
   };
   $$('.tab').forEach(t => t.addEventListener('click', () => setTab(t.id)));
   $('.tabs').addEventListener('keydown', e => {
@@ -978,7 +1013,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     if (step === 1) amount = curAmount();
     const a = inr(amount), n = note();
     $('#sAmt').textContent = a; $('#pAmt').textContent = a; $('#idAmt').textContent = a;
-    $('#idNote').textContent = n;
+    $('#idNote').textContent = n; if (step === 3) renderLinks();
     const ba = $('#bestAmt'), bn = $('#bestNote'); if (ba) ba.textContent = a; if (bn) bn.textContent = n;
     $('#sShop').textContent = $('#iShop').value.trim() || '—';
   };
@@ -1008,16 +1043,9 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     if (n === 2) syncFeatCount();
     if (n === 3) {
       refresh(); drawQR();
-      $('#tApps').hidden = !isMobile; $('.app.any').hidden = isIOS;
       $('#askBox').hidden = true; $('#failBox').hidden = true;
-      const trapped = inApp;
-      $('#inAppBox').hidden = !trapped;
-      setTab(trapped || !isMobile ? 'tQr' : 'tApps');
-      $('#paySub').textContent = trapped
-        ? 'Inside Instagram? Open in Chrome, then tap GPay/PhonePe, or Scan QR.'
-        : isMobile
-          ? 'Tap GPay, PhonePe, Paytm or BHIM to pay. Amount is filled for you.'
-          : 'Scan the QR with any UPI app on your phone, or copy the UPI ID.';
+      $('#inAppBox').hidden = !inApp;
+      layoutWays();
       if (Number(amount) > 0 && Number(amount) < 50) toast('Small test amounts often fail with fake “bank limit”. Prefer full price or To mobile.');
     }
     if (n === 4) refreshSum();
@@ -1285,6 +1313,12 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
       }
     }, 2800);
   }
+  const APP_HOME = { gpay: ['gpay://', 'com.google.android.apps.nbu.paisa.user'], phonepe: ['phonepe://', 'com.phonepe.app'], paytm: ['paytmmp://', 'net.one97.paytm'], bhim: ['bhim://', 'in.org.npci.upiapp'] };
+  $$('.oa').forEach(b => b.addEventListener('click', () => {
+    const [scheme, pkg] = APP_HOME[b.dataset.open]; saveCheckout(); copy(VPA, 'UPI ID copied. Paste it in Pay UPI ID'); launched = true;
+    const href = isAndroid ? `intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${pkg};end` : scheme;
+    setTimeout(() => { location.href = href; }, 350);
+  }));
   $$('.app').forEach(b => b.addEventListener('click', () => {
     if (srv.id && srv.token) api(`/api/orders/${srv.id}/attempt`, {method: 'POST', body: JSON.stringify({token: srv.token, app: b.dataset.app})}).catch(() => {});
     launchUpi(b.dataset.app);

@@ -55,6 +55,14 @@ main{max-width:1200px;margin:0 auto;padding:20px}
 .empty{text-align:center;color:var(--mut);padding:50px 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1a110a;color:#f3ead6;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;font-weight:700;z-index:20}.toast.show{opacity:1;transform:translateX(-50%)}
 .match{font-size:12.5px;color:var(--mut)}
+.txh{font-size:16px;margin:22px 0 10px}.txh small{display:block;font-size:12px;font-weight:600;opacity:.65;margin-top:2px}
+.txw{overflow-x:auto;border-radius:14px;border:1px solid rgba(230,184,92,.25)}
+.tx{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
+.tx th,.tx td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(230,184,92,.14);white-space:nowrap}
+.tx th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.tx td.utr{font-family:ui-monospace,monospace;letter-spacing:.04em}
+.tx .btn{padding:6px 10px;font-size:12px}
+@media (max-width:640px){.tx{min-width:0}.tx thead{display:none}.tx tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px;border-bottom:1px solid rgba(230,184,92,.14)}.tx td{border:0;padding:0;white-space:normal}.tx td:nth-child(4),.tx td:nth-child(6){text-align:right}.tx td:last-child{grid-column:1/-1}}
 </style>
 <script>if(window.top!==window.self){document.documentElement.className='framed';}</script>
 </head>
@@ -78,6 +86,9 @@ main{max-width:1200px;margin:0 auto;padding:20px}
       <input id="q" type="search" placeholder="Search shop, name, phone, ref, UTR, amount…">
       <span id="filters"></span>
     </div>
+    <h2 class="txh">Transactions <small>every payment a customer reported · check the UTR in your HDFC / UPI app, then tap ✓</small></h2>
+    <div class="txw"><table class="tx" id="tx"><thead><tr><th>Date</th><th>Ref</th><th>Shop</th><th>Amount</th><th>UTR</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
+    <h2 class="txh">All orders</h2>
     <div class="list" id="list"></div>
   </main>
 </div>
@@ -128,6 +139,7 @@ main{max-width:1200px;margin:0 auto;padding:20px}
     const ver = orders.filter(o => o.status === 'verified');
     $('#stats').innerHTML = [
       [orders.filter(o => o.status === 'claimed').length, 'Need payment check'],
+      [inr(orders.filter(o => o.status === 'claimed').reduce((s, o) => s + Number(o.amount), 0)), 'Waiting to confirm'],
       [ver.length, 'Verified orders'],
       [inr(ver.reduce((s, o) => s + Number(o.amount), 0)), 'Verified revenue'],
       [orders.filter(o => new Date(o.created_at).toDateString() === today).length, 'Orders today'],
@@ -136,6 +148,9 @@ main{max-width:1200px;margin:0 auto;padding:20px}
     $('#filters').innerHTML = Object.entries(ST).map(([k, v]) => `<button class="pill" data-f="${k}" aria-pressed="${k === filter}">${v} ${k === 'all' ? orders.length : orders.filter(o => o.status === k).length}</button>`).join(' ');
     const q = $('#q').value.trim().toLowerCase();
     const rows = orders.filter(o => (filter === 'all' || o.status === filter) && (!q || [o.shop, o.name, o.phone, o.ref, o.utr, String(o.amount), o.addr].join(' ').toLowerCase().includes(q)));
+    const pays = orders.filter(o => o.claimed_at || o.utr || o.screenshot).sort((a, b) => ((b.status === 'claimed') - (a.status === 'claimed')) || (new Date(b.claimed_at || b.created_at) - new Date(a.claimed_at || a.created_at)));
+    $('#tx tbody').innerHTML = pays.length ? pays.map(o => `<tr data-id="${esc(o.id)}"><td>${when(o.claimed_at || o.created_at)}</td><td>${esc(o.ref)}</td><td>${esc(o.shop)}<br><small>+91 ${esc(o.phone)}</small></td><td><b>${inr(o.amount)}</b></td><td class="utr">${o.utr ? esc(o.utr) : o.screenshot ? 'screenshot' : '—'}</td><td><span class="badge s-${esc(o.status)}">${esc(ST[o.status] || o.status)}</span></td><td>${o.status === 'claimed' ? `<button class="btn ok" data-act="verified">✓ Paid</button> <button class="btn no" data-act="rejected">✗</button>` : ''}</td></tr>`).join('') : `<tr><td colspan="7" class="empty">No payments reported yet.</td></tr>`;
+    document.title = (orders.filter(o => o.status === 'claimed').length ? `(${orders.filter(o => o.status === 'claimed').length}) ` : '') + 'Rovs admin';
     $('#list').innerHTML = rows.length ? rows.map(card).join('') : `<div class="empty">No orders here yet.</div>`;
   }
   function attemptsLine(o) {
@@ -175,6 +190,13 @@ main{max-width:1200px;margin:0 auto;padding:20px}
     const body = act === 'note' ? {admin_note: c.querySelector('.note-in').value} : {status: act, admin_note: c.querySelector('.note-in').value};
     b.disabled = true;
     try { const u = await call('/api/admin/orders/' + id, {method: 'POST', body: JSON.stringify(body)}); orders = orders.map(o => o.id === id ? u : o); render(); toast(act === 'note' ? 'Note saved' : 'Updated'); }
+    catch (err) { toast(err.message); b.disabled = false; }
+  });
+  $('#tx').addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const id = b.closest('tr').dataset.id, act = b.dataset.act;
+    if (act === 'rejected' && !confirm('Mark this payment as NOT received?')) return;
+    b.disabled = true;
+    try { const u = await call('/api/admin/orders/' + id, {method: 'POST', body: JSON.stringify({status: act})}); orders = orders.map(o => o.id === id ? u : o); render(); toast('Updated'); }
     catch (err) { toast(err.message); b.disabled = false; }
   });
   $('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
