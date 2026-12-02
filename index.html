@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Rovs Productions · Jewellery App</title>
+<meta name="description" content="Your own customised jewellery shop app: your name, your logo, live gold rate, full catalogue and orders from home. Offer price ₹5,000. Pay securely by UPI.">
+<meta name="theme-color" content="#120c09">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Your own Jewellery Shop App · ₹5,000 · Rovs Productions">
+<meta property="og:description" content="Your name, your logo, on every customer's phone. Live gold rate, catalogue, new-design alerts, orders from home.">
+<meta property="og:image" content="https://rovsengine-ai.github.io/pay/og.png">
+<meta property="og:url" content="https://rovsengine-ai.github.io/pay/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120c09'/%3E%3Cpath d='M32 12 48 28 32 52 16 28Z' fill='none' stroke='%23e6b85c' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M16 28h32M26 28l6-16 6 16-6 24' fill='none' stroke='%23e6b85c' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#120c09; --bg2:#1d1410; --bg3:#2a1d15; --line:rgba(230,184,92,.18); --line2:rgba(230,184,92,.32);
+  --gold:#e6b85c; --gold-hi:#ffe3a1; --gold-lo:#a8772b; --ink:#fff3d6; --muted:#c9b48f; --dim:#8f7b5c;
+  --ruby:#c8213f; --ok:#3ddc84; --white:#fffaf0;
+  --grad:linear-gradient(135deg,#ffe3a1 0%,#e6b85c 45%,#a8772b 100%);
+  --r:18px; --shadow:0 30px 80px -30px rgba(0,0,0,.8);
+  --serif:'Bodoni Moda',Georgia,serif; --sans:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+img,svg,canvas{display:block}
+a{color:inherit}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px;border-radius:8px}
+.wrap{width:min(1160px,100% - 32px);margin-inline:auto}
+.gold-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.serif{font-family:var(--serif)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.eyebrow::before{content:"";width:22px;height:1px;background:var(--gold)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:800;letter-spacing:.01em;transition:transform .2s,box-shadow .2s,background .2s;text-decoration:none;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-gold{background:var(--grad);color:#1d1410;box-shadow:0 10px 30px -8px rgba(230,184,92,.55),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-gold:hover{box-shadow:0 14px 40px -6px rgba(230,184,92,.75),inset 0 1px 0 rgba(255,255,255,.5);transform:translateY(-1px)}
+.btn-ghost{border:1px solid var(--line2);color:var(--ink)}
+.btn-ghost:hover{background:rgba(230,184,92,.08)}
+.btn-wa{background:#15803d;color:#fff}
+.btn-wa:hover{background:#116b33}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.shine{position:relative;overflow:hidden}
+.shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+
+/* header */
+header.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(18,12,9,.72);border-bottom:1px solid transparent;transition:border-color .3s}
+header.top.scrolled{border-bottom-color:var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{width:36px;height:36px}
+.brand-name{font-family:var(--serif);font-size:20px;font-weight:700;letter-spacing:.02em}
+.brand-name small{display:block;font:600 10px/1 var(--sans);letter-spacing:.24em;color:var(--dim);text-transform:uppercase;margin-top:3px}
+.nav-links{display:flex;gap:28px;font-size:14px;font-weight:600;color:var(--muted)}
+.nav-links a{text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--gold-hi)}
+.nav .btn{min-height:42px;padding:0 20px;font-size:14px}
+@media(max-width:820px){.nav-links{display:none}}
+@media(max-width:480px){.brand-name{font-size:17px;white-space:nowrap}.brand-name small{display:none}.nav .btn .lg{display:none}}
+
+/* hero */
+.hero{position:relative;padding:56px 0 80px;overflow:hidden}
+#dust{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.9}
+.hero::before{content:"";position:absolute;width:900px;height:900px;left:50%;top:-380px;transform:translateX(-30%);background:radial-gradient(closest-side,rgba(230,184,92,.18),transparent 70%);pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.offer-pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 8px;border-radius:999px;border:1px solid var(--line2);background:rgba(230,184,92,.07);font-size:13px;font-weight:700;color:var(--gold-hi)}
+.offer-pill b{background:var(--ruby);color:#fff;border-radius:999px;padding:2px 9px;font-size:11px;letter-spacing:.1em}
+h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6.4vw,76px);line-height:1.02;letter-spacing:-.01em;margin:22px 0 18px}
+h1 em{font-style:italic}
+.lead{font-size:clamp(16px,1.6vw,19px);color:var(--muted);max-width:560px}
+.lead strong{color:var(--ink)}
+.price-row{display:flex;align-items:flex-end;gap:18px;margin:30px 0 26px;flex-wrap:wrap}
+.price{font-family:var(--serif);font-size:clamp(52px,7vw,72px);line-height:.9;font-weight:700}
+.price sup{font-size:.45em;vertical-align:top;margin-right:4px;position:relative;top:.25em}
+.price-note{font-size:13px;color:var(--muted);line-height:1.4;padding-bottom:6px}
+.price-note b{display:block;color:var(--gold-hi);font-size:15px}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.trust{display:flex;gap:22px;flex-wrap:wrap;margin-top:28px;font-size:13px;color:var(--muted);font-weight:600}
+.trust span{display:inline-flex;align-items:center;gap:8px}
+.trust svg{width:18px;height:18px;color:var(--gold)}
+
+/* phone */
+.phone-stage{position:relative;display:flex;flex-direction:column;align-items:center;gap:22px}
+.phone{position:relative;width:min(300px,78vw);aspect-ratio:9/19;border-radius:44px;padding:12px;background:linear-gradient(160deg,#3a2a1c,#120c09 40%,#2a1d15);box-shadow:var(--shadow),0 0 0 1px rgba(255,227,161,.2),inset 0 0 0 2px rgba(0,0,0,.6);transform:rotate(-3deg);animation:float 7s ease-in-out infinite}
+@keyframes float{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(-2deg) translateY(-12px)}}
+.screen{position:relative;height:100%;border-radius:34px;overflow:hidden;background:linear-gradient(180deg,#fff8ea,#f5e6c8);color:#2a1607;display:flex;flex-direction:column}
+.notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:86px;height:24px;background:#120c09;border-radius:20px;z-index:3}
+.app-head{padding:42px 16px 14px;background:linear-gradient(160deg,#2a1607,#1d1410);color:var(--gold-hi);display:flex;align-items:center;gap:10px}
+.app-logo{width:38px;height:38px;border-radius:12px;background:var(--grad);color:#1d1410;display:grid;place-items:center;font:700 19px/1 var(--serif);flex:none}
+.app-shop{font:700 15px/1.15 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:170px}
+.app-shop small{display:block;font:600 9px/1.4 var(--sans);letter-spacing:.16em;color:#c9b48f;text-transform:uppercase}
+.rate{margin:12px 12px 0;padding:12px 14px;border-radius:16px;background:#1d1410;color:var(--ink);display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;position:relative}
+.rate .lbl{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.live{display:inline-flex;align-items:center;gap:5px;color:var(--ok)}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ok);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.rate div b{display:block;font:700 15px/1.2 var(--serif);color:var(--gold-hi)}
+.rate div span{font-size:9px;color:var(--dim);font-weight:700}
+.cat-title{display:flex;justify-content:space-between;padding:12px 14px 6px;font-size:11px;font-weight:800}
+.cat-title span{color:#a8772b}
+.cat{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px}
+.item{background:#fff;border-radius:14px;padding:8px;box-shadow:0 4px 12px -6px rgba(42,22,7,.35)}
+.item .pic{height:62px;border-radius:10px;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fff3d6,#f0d9a8)}
+.item .pic svg{width:40px;height:40px}
+.item p{font-size:9px;font-weight:800;margin-top:5px}
+.item p span{display:block;color:#a8772b;font-weight:700}
+.toast-n{position:absolute;left:10px;right:10px;top:40px;z-index:4;background:rgba(29,20,16,.94);color:var(--ink);border-radius:14px;padding:9px 11px;display:flex;gap:9px;align-items:center;font-size:10px;line-height:1.35;box-shadow:0 10px 30px -10px #000;animation:notif 7s ease-in-out infinite;border:1px solid var(--line2)}
+.toast-n i{width:26px;height:26px;border-radius:8px;background:var(--grad);flex:none}
+.toast-n b{color:var(--gold-hi)}
+@keyframes notif{0%,8%{transform:translateY(-140%);opacity:0}14%,46%{transform:translateY(0);opacity:1}54%,100%{transform:translateY(-140%);opacity:0}}
+.order-bar{margin:auto 12px 14px;background:linear-gradient(135deg,#2a1607,#1d1410);color:var(--gold-hi);border-radius:14px;padding:11px;text-align:center;font-size:11px;font-weight:800;letter-spacing:.05em}
+.sample-tag{position:absolute;bottom:-6px;right:-6px;background:var(--bg3);border:1px solid var(--line2);color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:5px 10px;border-radius:999px;transform:rotate(3deg)}
+.try{width:min(320px,86vw);background:rgba(29,20,16,.8);border:1px solid var(--line2);border-radius:16px;padding:12px 14px}
+.try label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:6px}
+.try input{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line2);padding:6px 0;font-size:16px;font-weight:700;outline:none}
+.try input::placeholder{color:var(--dim)}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.phone-stage{order:2}.hero{padding-top:36px}}
+
+/* sections */
+section{position:relative;padding:96px 0}
+.sec-head{max-width:640px;margin-bottom:48px}
+.sec-head h2{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4.4vw,52px);line-height:1.08;margin-top:14px}
+.sec-head p{color:var(--muted);margin-top:14px}
+.center{text-align:center;margin-inline:auto}
+.center .eyebrow::after{content:"";width:22px;height:1px;background:var(--gold)}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feat{position:relative;padding:28px;border-radius:var(--r);background:linear-gradient(180deg,rgba(42,29,21,.7),rgba(29,20,16,.4));border:1px solid var(--line);transition:transform .35s,border-color .35s;overflow:hidden}
+.feat::before{content:"";position:absolute;inset:-1px;background:radial-gradient(400px circle at var(--mx,50%) var(--my,0%),rgba(230,184,92,.16),transparent 40%);opacity:0;transition:opacity .3s;pointer-events:none}
+.feat:hover{transform:translateY(-4px);border-color:var(--line2)}
+.feat:hover::before{opacity:1}
+.ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(230,184,92,.1);border:1px solid var(--line2);margin-bottom:18px}
+.ico svg{width:26px;height:26px;color:var(--gold-hi)}
+.feat h3{font-size:19px;font-weight:800;margin-bottom:6px}
+.feat p{color:var(--muted);font-size:15px}
+.feat .hi{font-size:13px;color:var(--gold);font-weight:700;margin-top:10px;font-style:italic;font-family:var(--serif)}
+@media(max-width:900px){.feat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.feat-grid{grid-template-columns:1fr}section{padding:72px 0}}
+
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:8px}
+.cmp{padding:28px;border-radius:var(--r);border:1px solid var(--line)}
+.cmp h3{font-family:var(--serif);font-weight:500;font-size:24px;margin-bottom:16px}
+.cmp ul{list-style:none;display:grid;gap:12px}
+.cmp li{display:flex;gap:12px;color:var(--muted)}
+.cmp li svg{flex:none;width:20px;height:20px;margin-top:3px}
+.cmp.bad li svg{color:#d76a6a}
+.cmp.good{background:linear-gradient(160deg,rgba(230,184,92,.12),rgba(29,20,16,.3));border-color:var(--line2)}
+.cmp.good li{color:var(--ink)}
+.cmp.good li svg{color:var(--gold)}
+@media(max-width:700px){.compare{grid-template-columns:1fr}}
+
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.step{position:relative;padding:30px 28px;border-radius:var(--r);border:1px solid var(--line);background:rgba(29,20,16,.5)}
+.step::before{counter-increment:s;content:"0" counter(s);font:700 54px/1 var(--serif);display:block;margin-bottom:14px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;opacity:.9}
+.step h3{font-size:18px;font-weight:800;margin-bottom:6px}
+.step p{color:var(--muted);font-size:15px}
+@media(max-width:800px){.steps{grid-template-columns:1fr}}
+
+/* pricing */
+.plan{position:relative;max-width:560px;margin:0 auto;border-radius:28px;padding:2px;background:var(--grad)}
+.plan-in{border-radius:26px;background:radial-gradient(120% 80% at 50% 0%,#2a1d15,#140e0a 70%);padding:40px 36px;text-align:center}
+.plan .badge{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--ruby);color:#fff;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:6px 16px;border-radius:999px;white-space:nowrap}
+.plan h3{font-family:var(--serif);font-weight:500;font-size:28px}
+.plan .price{margin:18px 0 6px}
+.plan .once{color:var(--muted);font-size:14px}
+.plan ul{list-style:none;text-align:left;display:grid;gap:12px;margin:28px 0 30px}
+.plan li{display:flex;gap:12px}
+.plan li svg{flex:none;width:22px;height:22px;color:var(--gold);margin-top:1px}
+.plan .btn{width:100%;min-height:58px;font-size:17px}
+.plan .methods{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{font-size:11px;font-weight:800;letter-spacing:.06em;padding:5px 10px;border-radius:8px;border:1px solid var(--line2);color:var(--muted)}
+
+/* faq */
+.faq{max-width:760px;margin:0 auto;display:grid;gap:12px}
+.faq details{border:1px solid var(--line);border-radius:16px;background:rgba(29,20,16,.5);transition:border-color .3s}
+.faq details[open]{border-color:var(--line2)}
+.faq summary{list-style:none;cursor:pointer;padding:20px 22px;font-weight:700;display:flex;justify-content:space-between;gap:16px;align-items:center}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:400 26px/1 var(--serif);color:var(--gold);transition:transform .3s;flex:none}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 22px 20px;color:var(--muted)}
+
+footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);font-size:14px}
+.foot{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+.foot a{text-decoration:none;color:var(--gold-hi)}
+
+/* sticky mobile bar */
+.mbar{position:fixed;left:0;right:0;bottom:0;z-index:45;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(18,12,9,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:none;align-items:center;gap:14px;transform:translateY(110%);visibility:hidden;transition:transform .35s,visibility 0s linear .35s}
+.mbar.show{transform:none;visibility:visible;transition:transform .35s}
+.mbar .p{font:700 24px/1 var(--serif)}
+.mbar .p small{display:block;font:600 11px/1.4 var(--sans);color:var(--muted)}
+.mbar .btn{flex:1}
+@media(max-width:820px){.mbar{display:flex}}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(24px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+/* ===== checkout ===== */
+.co-back{position:fixed;inset:0;z-index:100;background:rgba(8,5,3,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:grid;place-items:center;padding:16px;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
+.co-back.open{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .3s,visibility 0s}
+.co{position:relative;width:min(860px,100%);max-height:calc(100vh - 32px);max-height:calc(var(--vvh,100dvh) - 32px);display:grid;grid-template-columns:300px 1fr;grid-template-rows:minmax(0,1fr);border-radius:24px;overflow:hidden;background:var(--white);color:#2a1607;box-shadow:0 40px 120px -20px #000;transform:translateY(24px) scale(.98);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.co-back.open .co{transform:none}
+.co-side{background:linear-gradient(170deg,#2a1607,#120c09);color:var(--ink);padding:28px 24px;display:flex;flex-direction:column;gap:18px;position:relative;overflow:hidden}
+.co-side::after{content:"";position:absolute;width:300px;height:300px;right:-140px;bottom:-140px;background:radial-gradient(closest-side,rgba(230,184,92,.25),transparent);pointer-events:none}
+.co-merchant{display:flex;align-items:center;gap:12px}
+.co-merchant .brand-mark{width:44px;height:44px}
+.co-merchant b{font:700 18px/1.15 var(--serif);display:block}
+.co-merchant small{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:5px}
+.co-merchant small svg{width:12px;height:12px;color:var(--ok)}
+.co-sum{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px;font-size:14px}
+.co-sum .row{display:flex;justify-content:space-between;gap:12px}
+.co-sum .row span{color:var(--muted)}
+.co-sum .row b{text-align:right;word-break:break-word}
+.co-amt{margin-top:auto;border-top:1px solid var(--line);padding-top:16px}
+.co-amt span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.co-amt b{display:block;font:700 40px/1.1 var(--serif);margin-top:4px}
+.co-secure{font-size:11px;color:var(--dim);display:flex;gap:6px;align-items:center}
+.co-secure svg{width:14px;height:14px;color:var(--gold)}
+.co-main{display:flex;flex-direction:column;min-height:0}
+.co-top{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid #efe2c7}
+.co-steps{display:flex;gap:6px;align-items:center;font-size:12px;font-weight:800;color:#7a6342}
+.co-steps i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;border:1.5px solid currentColor;font-size:11px}
+.co-steps .on{color:#2a1607}
+.co-steps .on i{background:#2a1607;color:var(--gold-hi);border-color:#2a1607}
+.co-steps .done{color:#8a5f1c}
+.co-steps .done i{background:#8a5f1c;color:#fff;border-color:#8a5f1c}
+.co-steps .sep{width:18px;height:1.5px;background:#e3d2b0}
+.co-steps .t{display:inline}
+@media(max-width:520px){.co-steps .t{display:none}}
+.co-x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#f3e7cf;transition:background .2s}
+.co-x:hover{background:#ead9b6}
+.co-x svg{width:18px;height:18px}
+.co-body{padding:22px;overflow:auto;flex:1;min-height:0}
+.co-body h3{font:700 22px/1.2 var(--serif);margin-bottom:4px}
+.co-body .sub{font-size:14px;color:#7a6342;margin-bottom:18px}
+.fld{display:block;margin-bottom:14px}
+.fld span{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;color:#5a4428;margin-bottom:6px}
+.fld input,.fld textarea{width:100%;height:50px;border-radius:12px;border:1.5px solid #9c845a;background:#fff;padding:0 14px;font-size:16px;font-weight:600;color:#2a1607;transition:border-color .2s,box-shadow .2s;outline:none}
+.fld textarea{height:auto;padding:12px 14px;resize:vertical;line-height:1.45}
+.fld input:focus,.fld textarea:focus{border-color:#a8772b;box-shadow:0 0 0 4px rgba(230,184,92,.25)}
+.fld.err textarea{border-color:var(--ruby)}
+.loc-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-4px 0 14px}
+.loc-out{font-size:12.5px;font-weight:700;color:#5a4428}
+.loc-out a{color:#8a5f1c}
+.logo-note{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#fbf3e2;font-size:13px;color:#5a4428;margin-bottom:16px;line-height:1.45}
+.logo-note b{display:block;color:#2a1607}
+.logo-note svg{flex:none;width:22px;height:22px;color:#8a5f1c;margin-top:1px}
+.fld.err input{border-color:var(--ruby)}
+.fld em{display:none;font-style:normal;font-size:12px;color:var(--ruby);font-weight:700;margin-top:5px}
+.fld.err em{display:block}
+.pre{display:flex;align-items:center;border:1.5px solid #9c845a;border-radius:12px;background:#fff;transition:border-color .2s,box-shadow .2s}
+.pre:focus-within{border-color:#a8772b;box-shadow:0 0 0 4px rgba(230,184,92,.25)}
+.fld.err .pre{border-color:var(--ruby)}
+.pre b{padding:0 4px 0 14px;color:#7a6342;font-weight:700}
+.pre input{border:0!important;box-shadow:none!important;padding-left:6px}
+.amt-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.amt-opt{position:relative;text-align:left;border:1.5px solid #9c845a;border-radius:14px;padding:12px 14px;background:#fff;transition:border-color .2s,box-shadow .2s}
+.amt-opt b{display:block;font:700 18px/1.2 var(--serif)}
+.amt-opt small{font-size:12px;color:#7a6342;font-weight:600}
+.amt-opt[aria-checked="true"]{border-color:#2a1607;box-shadow:0 0 0 3px rgba(42,22,7,.1)}
+.amt-opt[aria-checked="true"]::after{content:"";position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:#2a1607 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe3a1' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/11px no-repeat}
+.co-foot{padding:16px 22px calc(16px + env(safe-area-inset-bottom));border-top:1px solid #efe2c7;display:flex;gap:10px;align-items:center}
+.co-foot .btn{flex:1}
+.co-foot .btn-dark{background:#2a1607;color:var(--gold-hi)}
+.co-foot .btn-dark:hover{background:#1d1410}
+.co-foot .btn-line{border:1.5px solid #e3d2b0;color:#5a4428;flex:0 0 auto;padding:0 18px}
+
+.tabs{display:flex;gap:6px;padding:4px;background:#f3e7cf;border-radius:14px;margin-bottom:16px}
+.tab{flex:1;height:40px;border-radius:10px;font-size:13px;font-weight:800;color:#7a6342;transition:background .2s,color .2s}
+.tab[aria-selected="true"]{background:#fff;color:#2a1607;box-shadow:0 2px 8px -3px rgba(42,22,7,.3)}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.app{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1.5px solid #e6d5b2;background:#fff;text-align:left;font-weight:800;font-size:14px;transition:border-color .2s,transform .15s}
+.app:hover{border-color:#a8772b}
+.app:active{transform:scale(.97)}
+.app i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;background:#2a1607;color:#ffe3a1;flex:none}
+.app small{display:block;font-size:11px;color:#7a6342;font-weight:600}
+.app.any{grid-column:1/-1;justify-content:center;background:#2a1607;color:var(--gold-hi);border-color:#2a1607;min-height:52px}
+.app.any:hover{background:#1d1410}
+.qr-box{display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:center}
+.qr-frame{position:relative;padding:14px;border-radius:20px;background:#fff;border:1.5px solid #e6d5b2;box-shadow:0 10px 30px -18px rgba(42,22,7,.5)}
+.qr-frame canvas{width:216px;height:216px;image-rendering:pixelated;border-radius:6px}
+.qr-frame::before,.qr-frame::after{content:"";position:absolute;width:26px;height:26px;border:3px solid #a8772b}
+.qr-frame::before{top:-2px;left:-2px;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.qr-frame::after{bottom:-2px;right:-2px;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.qr-scan{position:absolute;left:14px;right:14px;height:2px;top:14px;background:linear-gradient(90deg,transparent,#e6b85c,transparent);box-shadow:0 0 12px #e6b85c;animation:scan 2.6s ease-in-out infinite}
+@keyframes scan{50%{top:calc(100% - 16px)}}
+.qr-side{max-width:260px;font-size:14px;color:#5a4428}
+.qr-side ol{padding-left:18px;display:grid;gap:6px;margin:8px 0 14px}
+.qr-side b{color:#2a1607}
+.mini{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #e3d2b0;font-size:13px;font-weight:800;color:#5a4428;transition:background .2s}
+.mini:hover{background:#f6ecd8}
+.mini svg{width:16px;height:16px}
+.vpa{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:14px;background:#fff;border:1.5px dashed #c9a96b;margin-bottom:12px}
+.vpa span{font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:#7a6342;display:block}
+.vpa b{font-size:18px;word-break:break-all}
+.note{display:flex;gap:10px;font-size:12.5px;color:#6b5434;background:#fbf3e2;border-radius:12px;padding:12px 14px;margin-top:16px;line-height:1.5}
+.note svg{flex:none;width:18px;height:18px;color:#a8772b;margin-top:1px}
+.waiting{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:#2a1607;color:var(--ink);margin-bottom:16px;font-size:14px}
+.waiting .spin{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(230,184,92,.3);border-top-color:var(--gold);animation:spin .9s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.done-wrap{text-align:center;padding:10px 0}
+.wa-big{width:64px;height:64px;margin:0 auto 12px;color:#15803d}
+.tick{width:84px;height:84px;margin:0 auto 14px}
+.tick circle{stroke:#a8772b;stroke-width:3;fill:none;stroke-dasharray:240;stroke-dashoffset:240;animation:draw .7s ease-out forwards}
+.tick path{stroke:#2a1607;stroke-width:5;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:60;stroke-dashoffset:60;animation:draw .45s .55s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.refbox{display:inline-block;margin:10px 0 16px;padding:8px 14px;border-radius:10px;background:#f3e7cf;font-weight:800;letter-spacing:.06em;font-size:14px}
+
+@media(max-width:760px){
+  .co-back{padding:0;place-items:end center}
+  .co{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);border-radius:24px 24px 0 0;max-height:94vh;max-height:calc(var(--vvh,100dvh) * .94);transform:translateY(100%)}
+  .co-side{padding:16px 20px;gap:10px;flex-direction:row;align-items:center;justify-content:space-between}
+  .co-side .co-sum,.co-side .co-secure{display:none}
+  .co-merchant .brand-mark{width:36px;height:36px}
+  .co-merchant b{font-size:16px}
+  .co-amt{margin:0;border:0;padding:0;text-align:right}
+  .co-amt b{font-size:26px}
+  .co-amt span{font-size:10px}
+  .qr-frame canvas{width:200px;height:200px}
+}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:28px;z-index:200;transform:translate(-50%,20px);opacity:0;background:#2a1607;color:var(--gold-hi);border:1px solid var(--line2);padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 10px 30px -10px #000;white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+  .toast-n{display:none}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a1"/><stop offset=".5" stop-color="#e6b85c"/><stop offset="1" stop-color="#a8772b"/></linearGradient>
+    <symbol id="mark" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#1d1410"/><rect x=".75" y=".75" width="62.5" height="62.5" rx="15.5" fill="none" stroke="url(#gg)" stroke-opacity=".6" stroke-width="1.5"/><path d="M32 13 47 28 32 51 17 28Z" fill="none" stroke="url(#gg)" stroke-width="3.2" stroke-linejoin="round"/><path d="M17 28h30M26.5 28 32 13l5.5 15L32 51" fill="none" stroke="url(#gg)" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="chk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="xx" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 11v6M12 7.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15 9V6.5A2.5 2.5 0 0 0 12.5 4h-6A2.5 2.5 0 0 0 4 6.5v6A2.5 2.5 0 0 0 6.5 15H9" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="9" cy="10" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 18l5-5 4 4 3-3 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.2a9.7 9.7 0 0 0-8.4 14.6L2.3 21.7l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.5 6.5 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.7.3 2.8 2.8 0 0 0-.9 2.1 5 5 0 0 0 1 2.6 11.3 11.3 0 0 0 4.3 3.8c1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1l-.5-.3z"/></symbol>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#" aria-label="Rovs Productions home">
+      <svg class="brand-mark"><use href="#mark"/></svg>
+      <span class="brand-name">Rovs Productions<small>Apps for jewellers</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#features">Features</a><a href="#how">How it works</a><a href="#pricing">Price</a><a href="#faq">FAQ</a>
+    </nav>
+    <button class="btn btn-gold" data-buy>Buy now<span class="lg">&nbsp;· ₹5,000</span></button>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="h">
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="wrap hero-grid">
+    <div>
+      <span class="offer-pill"><b>OFFER</b> Customised jewellery app · limited time</span>
+      <h1 id="h">Your shop closes at night.<br><em class="gold-text">Your app never does.</em></h1>
+      <p class="lead">Your own jewellery app, with <strong>your shop's name and logo</strong>, on every customer's phone. Live gold rate, your full catalogue, alerts for new designs, and orders from home. <br><span class="serif" style="font-style:italic;color:var(--gold)">Chhoti dukaan, bade showroom wali feel.</span></p>
+      <div class="price-row">
+        <div class="price gold-text"><sup>₹</sup>5,000</div>
+        <div class="price-note"><b>Complete custom app</b>Pay securely by UPI</div>
+      </div>
+      <div class="cta-row">
+        <button class="btn btn-gold shine" data-buy>
+          Buy now &amp; pay by UPI
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <a class="btn btn-ghost" href="#features">See what you get</a>
+      </div>
+      <div class="trust">
+        <span><svg><use href="#chk"/></svg>Direct UPI payment</span>
+        <span><svg><use href="#chk"/></svg>Your name &amp; logo</span>
+        <span><svg><use href="#wa"/></svg>Support on WhatsApp</span>
+      </div>
+    </div>
+
+    <div class="phone-stage rv">
+      <div class="phone" role="img" aria-label="Sample screen of a jewellery app showing your shop name, gold rate and catalogue">
+        <div class="screen">
+          <div class="notch"></div>
+          <div class="toast-n"><i></i><div><b>New design just added ✨</b><br>Temple necklace collection is here</div></div>
+          <div class="app-head">
+            <div class="app-logo" id="pLogo">S</div>
+            <div class="app-shop"><small>Jewellers</small><span id="pShop">Shree Jewellers</span></div>
+          </div>
+          <div class="rate">
+            <div class="lbl"><span>Today's gold rate</span><span>SAMPLE</span></div>
+            <div><span>24K · 10g</span><b>₹ 76,450</b></div>
+            <div><span>22K · 10g</span><b>₹ 70,080</b></div>
+          </div>
+          <div class="cat-title">Catalogue <span>View all ›</span></div>
+          <div class="cat">
+            <div class="item"><div class="pic"><svg viewBox="0 0 48 48"><circle cx="24" cy="28" r="12" fill="none" stroke="url(#gg)" stroke-width="4"/><path d="M18 14l6-6 6 6-6 4z" fill="url(#gg)"/></svg></div><p>Solitaire Ring<span>22K · 4.2g</span></p></div>
+            <div class="item"><div class="pic"><svg viewBox="0 0 48 48"><path d="M8 12c4 14 10 20 16 20s12-6 16-20" fill="none" stroke="url(#gg)" stroke-width="3"/><circle cx="24" cy="36" r="5" fill="url(#gg)"/><circle cx="14" cy="26" r="2.4" fill="url(#gg)"/><circle cx="34" cy="26" r="2.4" fill="url(#gg)"/></svg></div><p>Temple Necklace<span>22K · 28g</span></p></div>
+            <div class="item"><div class="pic"><svg viewBox="0 0 48 48"><circle cx="16" cy="14" r="3" fill="url(#gg)"/><circle cx="32" cy="14" r="3" fill="url(#gg)"/><path d="M16 17v6M32 17v6" stroke="url(#gg)" stroke-width="2"/><path d="M10 30a6 6 0 0 0 12 0l-6-7zM26 30a6 6 0 0 0 12 0l-6-7z" fill="url(#gg)"/></svg></div><p>Jhumka Pair<span>22K · 9.6g</span></p></div>
+            <div class="item"><div class="pic"><svg viewBox="0 0 48 48"><ellipse cx="24" cy="24" rx="16" ry="10" fill="none" stroke="url(#gg)" stroke-width="4"/><ellipse cx="24" cy="24" rx="16" ry="10" fill="none" stroke="#fff3d6" stroke-width="1" stroke-dasharray="2 4"/></svg></div><p>Kada Bangle<span>22K · 18g</span></p></div>
+          </div>
+          <div class="order-bar">ORDER FROM HOME →</div>
+        </div>
+        <span class="sample-tag">Sample screen</span>
+      </div>
+      <div class="try">
+        <label for="tryName">Try it: type your shop name</label>
+        <input id="tryName" maxlength="28" placeholder="e.g. Shree Jewellers" autocomplete="organization">
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="features" aria-labelledby="fh">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <span class="eyebrow">What you get</span>
+      <h2 id="fh">A showroom in your <span class="gold-text">customer's pocket</span></h2>
+      <p>Everything a jewellery shop needs to sell beyond shop hours, built in your own name.</p>
+    </div>
+    <div class="feat-grid">
+      <article class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 4 8-8M15 8h5v5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Live gold rate</h3><p>Today's 24K and 22K rates on the home screen, so customers check your app first every morning.</p><p class="hi">Roz subah, aapka app.</p></article>
+      <article class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div><h3>Full catalogue with photos</h3><p>Every ring, necklace and bangle with photos, purity and weight, sorted into collections.</p><p class="hi">WhatsApp pe ek-ek photo bhejna band.</p></article>
+      <article class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></div><h3>New design alerts</h3><p>A notification goes to every customer when you add a new design or start a festive offer.</p><p class="hi">Naya design aaya? Sabko pata chalega.</p></article>
+      <article class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 4l9 6.5V20H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.5 20v-5.5h5V20" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></div><h3>Orders from home</h3><p>Customers browse at night and order straight from the app. You see it in the morning.</p><p class="hi">Customer ghar baithe order kare.</p></article>
+      <article class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3 20 11 12 21 4 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 11h16" stroke="currentColor" stroke-width="1.8"/></svg></div><h3>Your name, your logo</h3><p>Your shop name and logo throughout the app, so customers see your brand, not anyone else's.</p><p class="hi">Aapka naam, har phone pe.</p></article>
+      <article class="feat rv"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8 9.5h8M8 12.5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Setup done for you</h3><p>Send your logo and photos on WhatsApp; we design, build and set up the app for your shop.</p><p class="hi">Aap dukaan sambhalo, app hum banayenge.</p></article>
+    </div>
+  </div>
+</section>
+
+<section aria-labelledby="ch" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">Why now</span><h2 id="ch">Your competitor's shop is <span class="gold-text">open 24 hours</span></h2></div>
+    <div class="compare">
+      <div class="cmp bad rv"><h3>Without an app</h3><ul>
+        <li><svg><use href="#xx"/></svg>Sales stop when the shutter comes down</li>
+        <li><svg><use href="#xx"/></svg>Sending photos one by one on WhatsApp</li>
+        <li><svg><use href="#xx"/></svg>Customers ask the rate again and again</li>
+        <li><svg><use href="#xx"/></svg>New designs go unnoticed</li>
+      </ul></div>
+      <div class="cmp good rv"><h3>With your own app</h3><ul>
+        <li><svg><use href="#chk"/></svg>Customers browse and order any time</li>
+        <li><svg><use href="#chk"/></svg>Full catalogue in one tap</li>
+        <li><svg><use href="#chk"/></svg>Live gold rate, every day</li>
+        <li><svg><use href="#chk"/></svg>Every new design reaches everyone</li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="how" aria-labelledby="hh" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv"><span class="eyebrow">How it works</span><h2 id="hh">Three steps to <span class="gold-text">your own app</span></h2></div>
+    <div class="steps">
+      <div class="step rv"><h3>Buy &amp; pay by UPI</h3><p>Tap Buy now, fill in your shop details and pay ₹5,000 with GPay, PhonePe, Paytm, BHIM or any UPI app.</p></div>
+      <div class="step rv"><h3>Send your details</h3><p>Your details reach us on WhatsApp with your payment ID. Attach your logo and product photos there.</p></div>
+      <div class="step rv"><h3>Your app goes live</h3><p>We build and set up your branded app, then you share it with your customers.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" aria-labelledby="ph" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head center rv"><span class="eyebrow">Price</span><h2 id="ph">One price for <span class="gold-text">your custom app</span></h2></div>
+    <div class="plan rv">
+      <span class="badge">Limited-time offer</span>
+      <div class="plan-in">
+        <h3>Customised Jewellery App</h3>
+        <div class="price gold-text"><sup>₹</sup>5,000</div>
+        <p class="once">Built for your shop by Rovs Productions</p>
+        <ul>
+          <li><svg><use href="#chk"/></svg>Your shop name &amp; logo throughout the app</li>
+          <li><svg><use href="#chk"/></svg>Live gold rate on the home screen</li>
+          <li><svg><use href="#chk"/></svg>Full catalogue with photos, purity &amp; weight</li>
+          <li><svg><use href="#chk"/></svg>New design &amp; offer notifications</li>
+          <li><svg><use href="#chk"/></svg>Customers order from home</li>
+          <li><svg><use href="#chk"/></svg>Design, build &amp; setup done for you</li>
+        </ul>
+        <button class="btn btn-gold shine" data-buy>Buy now · Pay ₹5,000 by UPI</button>
+        <div class="methods" aria-label="Accepted UPI apps"><span class="chip">BHIM</span><span class="chip">GPay</span><span class="chip">PhonePe</span><span class="chip">Paytm</span><span class="chip">Any UPI app</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" aria-labelledby="qh" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head center rv"><span class="eyebrow">FAQ</span><h2 id="qh">Questions, <span class="gold-text">answered</span></h2></div>
+    <div class="faq">
+      <details class="rv"><summary>How do I pay?</summary><p>Tap <b>Buy now</b>, fill in your name and shop name, then pay by UPI. On a phone, tap your UPI app (GPay, PhonePe, Paytm, BHIM). On a computer, scan the QR code with any UPI app. You can also pay to the UPI ID <b>7355757202@upi</b> yourself.</p></details>
+      <details class="rv"><summary>Whose name will my UPI app show?</summary><p>UPI apps show the bank-registered name of the account holder, which may differ from "Rovs Productions". Always check that the UPI ID is <b>7355757202@upi</b> before you pay.</p></details>
+      <details class="rv"><summary>The app button didn't work. What now?</summary><p>Some UPI apps block payment links to personal UPI IDs. Use <b>Scan QR</b> instead: download the QR and scan it from your gallery in GPay or PhonePe, or copy the UPI ID and pay manually.</p></details>
+      <details class="rv"><summary>What happens after I pay?</summary><p>Tap <b>I have paid</b>, add your UPI transaction ID and tap <b>Send on WhatsApp</b>. Your shop details reach us in one message; attach your logo there. We check the payment in our bank app and then start building your app.</p></details>
+      <details class="rv"><summary>Can I pay a part amount?</summary><p>If we have agreed a different amount with you, choose <b>Other amount</b> in checkout and enter it.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="brand" href="#"><svg class="brand-mark"><use href="#mark"/></svg><span class="brand-name">Rovs Productions<small>Apps for jewellers</small></span></a>
+    <div>UPI: <b style="color:var(--ink)">7355757202@upi</b> · <a href="https://wa.me/917355757202" target="_blank" rel="noopener">WhatsApp +91 73557 57202</a></div>
+    <div>© <span id="yr"></span> Rovs Productions</div>
+  </div>
+</footer>
+
+<div class="mbar" id="mbar">
+  <div class="p">₹5,000<small>Custom jewellery app</small></div>
+  <button class="btn btn-gold" data-buy>Buy now</button>
+</div>
+
+<!-- ===== Checkout ===== -->
+<div class="co-back" id="co" role="dialog" aria-modal="true" aria-labelledby="coTitle" aria-hidden="true" inert>
+  <div class="co">
+    <aside class="co-side">
+      <div class="co-merchant">
+        <svg class="brand-mark"><use href="#mark"/></svg>
+        <div><b>Rovs Productions</b><small>Pays to UPI ID 7355757202@upi</small></div>
+      </div>
+      <div class="co-sum">
+        <div class="row"><span>Item</span><b>Custom Jewellery App</b></div>
+        <div class="row"><span>Shop</span><b id="sShop">—</b></div>
+        <div class="row"><span>Order ref</span><b id="sRef">—</b></div>
+      </div>
+      <div class="co-amt"><span>Amount</span><b id="sAmt">₹5,000</b></div>
+      <div class="co-secure"><svg><use href="#info"/></svg>You pay directly in your own UPI app. This page never sees your PIN.</div>
+    </aside>
+    <div class="co-main">
+      <div class="co-top">
+        <div class="co-steps" id="coSteps" aria-label="Checkout progress">
+          <span data-s="1"><i>1</i> <span class="t">Details</span></span><span class="sep"></span>
+          <span data-s="2"><i>2</i> <span class="t">Pay</span></span><span class="sep"></span>
+          <span data-s="3"><i>3</i> <span class="t">Confirm</span></span>
+        </div>
+        <button class="co-x" id="coX" aria-label="Close checkout"><svg><use href="#xx"/></svg></button>
+      </div>
+
+      <!-- step 1 -->
+      <form class="co-body" id="st1" novalidate>
+        <h3 id="coTitle">Your shop details</h3>
+        <p class="sub">We use these to build your app. <span lang="hi">Ye details app banane ke liye hain.</span></p>
+        <label class="fld" id="fShop"><span>Shop name · Dukaan ka naam</span><input id="iShop" autocomplete="organization" maxlength="50" required placeholder="e.g. Shree Jewellers"><em>Please enter your shop name</em></label>
+        <label class="fld" id="fName"><span>Owner name · Malik ka naam</span><input id="iName" autocomplete="name" maxlength="50" required placeholder="Full name"><em>Please enter the owner's name</em></label>
+        <label class="fld" id="fPhone"><span>WhatsApp number</span><div class="pre"><b>+91</b><input id="iPhone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="16" required placeholder="10-digit mobile"></div><em>Enter a valid 10-digit mobile number</em></label>
+        <label class="fld" id="fAddr"><span>Shop address · Address</span><textarea id="iAddr" autocomplete="street-address" maxlength="300" rows="3" required placeholder="Shop no., market, city, PIN"></textarea><em>Please enter the shop address</em></label>
+        <div class="loc-row"><button type="button" class="mini" id="bLoc"><svg><use href="#pin"/></svg>Add my Google Maps location</button><span id="locOut" class="loc-out" aria-live="polite"></span></div>
+        <label class="fld"><span>Instagram page (optional)</span><div class="pre"><b>@</b><input id="iInsta" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourshop"></div></label>
+        <div class="logo-note"><svg><use href="#img"/></svg><div><b>Logo (if you have one)</b>After paying, you'll attach your logo photo in the WhatsApp chat with us.</div></div>
+        <span style="display:block;font-size:12px;font-weight:800;letter-spacing:.06em;color:#5a4428;margin-bottom:6px">Amount</span>
+        <div class="amt-opts" role="radiogroup" aria-label="Amount">
+          <button type="button" class="amt-opt" role="radio" aria-checked="true" data-amt="full"><b>₹5,000</b><small>Full app price</small></button>
+          <button type="button" class="amt-opt" role="radio" aria-checked="false" data-amt="other"><b>Other</b><small>Amount agreed with us</small></button>
+        </div>
+        <label class="fld" id="fAmt" hidden><span>Enter amount</span><div class="pre"><b>₹</b><input id="iAmt" type="text" inputmode="decimal" maxlength="9" placeholder="e.g. 2500"></div><em>Enter an amount between ₹1 and ₹5,000</em></label>
+        <button type="submit" hidden></button>
+      </form>
+
+      <!-- step 2 -->
+      <div class="co-body" id="st2" hidden>
+        <h3>Pay <span id="pAmt">₹5,000</span></h3>
+        <p class="sub" id="paySub">Choose how you want to pay.</p>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" id="tApps" aria-selected="true" aria-controls="pnApps">UPI apps</button>
+          <button class="tab" role="tab" id="tQr" aria-selected="false" aria-controls="pnQr">Scan QR</button>
+          <button class="tab" role="tab" id="tId" aria-selected="false" aria-controls="pnId">UPI ID</button>
+        </div>
+        <div id="pnApps" role="tabpanel" aria-labelledby="tApps">
+          <div class="apps">
+            <button class="app" data-app="gpay"><i>G</i>GPay</button>
+            <button class="app" data-app="phonepe"><i>Pe</i>PhonePe</button>
+            <button class="app" data-app="paytm"><i>P</i>Paytm</button>
+            <button class="app" data-app="bhim"><i>B</i>BHIM</button>
+            <button class="app any" data-app="any">Pay with any UPI app</button>
+          </div>
+        </div>
+        <div id="pnQr" role="tabpanel" aria-labelledby="tQr" hidden>
+          <div class="qr-box">
+            <div class="qr-frame"><canvas id="qr" width="216" height="216" aria-label="UPI payment QR code"></canvas><span class="qr-scan"></span></div>
+            <div class="qr-side">
+              <b>Scan with any UPI app</b>
+              <ol><li>Open GPay, PhonePe, Paytm or BHIM</li><li>Tap <b>Scan</b> and point at this code</li><li>Check the amount and pay</li></ol>
+              <button class="mini" id="dlQr"><svg><use href="#dl"/></svg>Download QR</button>
+            </div>
+          </div>
+        </div>
+        <div id="pnId" role="tabpanel" aria-labelledby="tId" hidden>
+          <div class="vpa"><div><span>UPI ID</span><b>7355757202@upi</b></div><button class="mini" data-copy="7355757202@upi"><svg><use href="#copy"/></svg>Copy</button></div>
+          <div class="vpa"><div><span>Amount</span><b id="idAmt">₹5,000</b></div><button class="mini" id="copyAmt"><svg><use href="#copy"/></svg>Copy</button></div>
+          <div class="vpa"><div><span>Add this note</span><b id="idNote">—</b></div><button class="mini" id="copyNote"><svg><use href="#copy"/></svg>Copy</button></div>
+        </div>
+        <div class="note"><svg><use href="#info"/></svg><span>Your UPI app shows the account holder's bank-registered name. Check the UPI ID is <b>7355757202@upi</b>. If an app button doesn't open or the app blocks the payment, use <b>Scan QR</b>.</span></div>
+      </div>
+
+      <!-- step 3 -->
+      <div class="co-body" id="st3" hidden>
+        <div class="done-wrap">
+          <svg class="wa-big" viewBox="0 0 24 24" aria-hidden="true"><use href="#wa"/></svg>
+          <h3>Last step: send it to us on WhatsApp</h3>
+          <p class="sub" style="margin-bottom:0">This page can't see your payment. Send us your UPI transaction ID (or a screenshot) with your shop details. Your order starts once we confirm the payment.</p>
+          <div class="refbox">Ref: <span id="dRef">—</span></div>
+        </div>
+        <label class="fld"><span>UPI transaction ID / UTR (optional)</span><input id="iUtr" inputmode="numeric" maxlength="22" placeholder="12-digit number from your UPI app"></label>
+        <p style="font-size:12.5px;color:#7a6342">You'll find it in your UPI app's payment history. You can also attach a screenshot in WhatsApp.</p>
+      </div>
+
+      <div class="co-foot" id="coFoot">
+        <button class="btn btn-line" id="bBack" hidden>Back</button>
+        <button class="btn btn-gold" id="bNext">Continue to pay</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" async crossorigin="anonymous" referrerpolicy="no-referrer" onload="window.__qrReady&&window.__qrReady()"></script>
+<script>
+(() => {
+  'use strict';
+  const VPA = '7355757202@upi', PAYEE = 'Rovs Productions', WA = '917355757202', PRICE = 5000;
+  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+  const ua = navigator.userAgent;
+  const isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isMobile = isAndroid || isIOS;
+  const inr = n => '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2});
+  const store = {get(k){try{return sessionStorage.getItem(k)}catch(e){return null}}, set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+
+  $('#yr').textContent = new Date().getFullYear();
+
+  /* toast */
+  let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2200); };
+  const copy = async (txt, label) => {
+    try { await navigator.clipboard.writeText(txt); }
+    catch (e) { const a = document.createElement('textarea'); a.value = txt; a.setAttribute('readonly',''); a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select(); try{document.execCommand('copy')}catch(_){} a.remove(); }
+    toast((label || 'Copied') + ' ✓');
+  };
+
+  /* header + mobile bar */
+  const hdr = $('#top'), mbar = $('#mbar');
+  const onScroll = () => { const y = scrollY; hdr.classList.toggle('scrolled', y > 8); mbar.classList.toggle('show', y > 520); };
+  addEventListener('scroll', onScroll, {passive: true}); onScroll();
+
+  /* reveal */
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12, rootMargin: '0px 0px -40px 0px'}) : null;
+  $$('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 80 + 'ms'; io ? io.observe(el) : el.classList.add('in'); });
+
+  /* feature spotlight */
+  $$('.feat').forEach(f => f.addEventListener('pointermove', e => { const r = f.getBoundingClientRect(); f.style.setProperty('--mx', (e.clientX - r.left) + 'px'); f.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
+
+  /* try-your-name on the phone */
+  const tryIn = $('#tryName'), pShop = $('#pShop'), pLogo = $('#pLogo');
+  const setShopPreview = v => { const s = v.trim() || 'Shree Jewellers'; pShop.textContent = s; pLogo.textContent = s.charAt(0).toUpperCase(); };
+  tryIn.addEventListener('input', () => setShopPreview(tryIn.value));
+
+  /* gold dust */
+  (() => {
+    const c = $('#dust'); if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const x = c.getContext('2d'); let W, H, P = [], dpr = Math.min(devicePixelRatio || 1, 2), run = true;
+    const size = () => { W = c.clientWidth; H = c.clientHeight; c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr,0,0,dpr,0,0);
+      const n = Math.round(Math.min(90, W * H / 14000)); P = Array.from({length: n}, () => ({x: Math.random()*W, y: Math.random()*H, r: Math.random()*1.6+.3, v: Math.random()*.25+.05, a: Math.random()*Math.PI*2, s: Math.random()*.02+.005})); };
+    const tick = () => { if (!run) return; x.clearRect(0,0,W,H);
+      for (const p of P) { p.y -= p.v; p.a += p.s; if (p.y < -5) { p.y = H + 5; p.x = Math.random()*W; }
+        const tw = .35 + .65 * Math.abs(Math.sin(p.a)); x.beginPath(); x.arc(p.x + Math.sin(p.a)*6, p.y, p.r, 0, 7); x.fillStyle = `rgba(255,${200+Math.round(27*tw)},${120+Math.round(41*tw)},${.15+.55*tw})`; x.fill(); }
+      requestAnimationFrame(tick); };
+    size(); addEventListener('resize', size);
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { const was = run; run = e.isIntersecting; if (run && !was) tick(); }).observe(c);
+    tick();
+  })();
+
+  /* ===== checkout ===== */
+  const co = $('#co'), st = [null, $('#st1'), $('#st2'), $('#st3')], bNext = $('#bNext'), bBack = $('#bBack');
+  let step = 1, amount = PRICE, amtMode = 'full', lastFocus = null, launched = false;
+  const order = { ref: store.get('rp_ref') || ('RP' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase()) };
+  store.set('rp_ref', order.ref);
+  $('#sRef').textContent = order.ref; $('#dRef').textContent = order.ref;
+
+  const clean = s => s.replace(/[^A-Za-z0-9 \-]/g, '').replace(/\s+/g, ' ').trim();
+  const note = () => clean(`Jewellery App ${order.ref}`).slice(0, 40);
+  const enc = encodeURIComponent;
+  const upiQuery = () => `pa=${VPA}&pn=${enc(PAYEE)}&am=${amount.toFixed(2)}&cu=INR&tn=${enc(note())}`;
+  const PKG = {gpay: 'com.google.android.apps.nbu.paisa.user', phonepe: 'com.phonepe.app', paytm: 'net.one97.paytm', bhim: 'in.org.npci.upiapp'};
+  const IOS = {gpay: 'gpay://upi/pay?', phonepe: 'phonepe://pay?', paytm: 'paytmmp://pay?', bhim: 'bhim://upi/pay?'};
+  const appLink = app => {
+    const q = upiQuery();
+    if (app === 'any' || (!isAndroid && !isIOS)) return 'upi://pay?' + q;
+    if (isAndroid) return `intent://pay?${q}#Intent;scheme=upi;package=${PKG[app]};S.browser_fallback_url=${enc(location.href.split('#')[0] + '#buy')};end`;
+    return IOS[app] + q;
+  };
+
+  const drawQR = () => {
+    const cv = $('#qr'); const ctx = cv.getContext('2d');
+    $('#dlQr').hidden = typeof qrcode !== 'function';
+    if (typeof qrcode !== 'function') { ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle = '#2a1607'; ctx.font = '700 13px Manrope,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('QR unavailable offline', cv.width/2, cv.height/2 - 8); ctx.fillText('Use the UPI ID tab', cv.width/2, cv.height/2 + 12); return; }
+    const q = qrcode(0, 'M'); q.addData('upi://pay?' + upiQuery()); q.make();
+    const n = q.getModuleCount(), quiet = 4, scale = Math.max(4, Math.floor(432 / (n + quiet*2)));
+    const px = (n + quiet*2) * scale; cv.width = cv.height = px;
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,px,px); ctx.fillStyle = '#1d1410';
+    for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (q.isDark(r, col)) ctx.fillRect((col+quiet)*scale, (r+quiet)*scale, scale, scale);
+  };
+
+  window.__qrReady = () => { if (step === 2) drawQR(); };
+  const setTab = id => {
+    [['tApps','pnApps'],['tQr','pnQr'],['tId','pnId']].forEach(([t,p]) => { const on = t === id; $('#'+t).setAttribute('aria-selected', on); $('#'+p).hidden = !on; });
+  };
+  $$('.tab').forEach(t => t.addEventListener('click', () => setTab(t.id)));
+  $('.tabs').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    const tabs = $$('.tab').filter(t => !t.hidden), i = tabs.findIndex(t => t.getAttribute('aria-selected') === 'true');
+    const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; setTab(n.id); n.focus();
+  });
+
+  const curAmount = () => { if (amtMode !== 'other') return PRICE; const v = parseFloat($('#iAmt').value); return v >= 1 && v <= PRICE ? Math.round(v * 100) / 100 : amount; };
+  const refresh = () => {
+    if (step === 1) amount = curAmount();
+    const a = inr(amount);
+    $('#sAmt').textContent = a; $('#pAmt').textContent = a; $('#idAmt').textContent = a;
+    $('#idNote').textContent = note();
+    $('#sShop').textContent = $('#iShop').value.trim() || '—';
+  };
+
+  const show = n => {
+    step = n; launched = false; st.forEach((el, i) => el && (el.hidden = i !== n));
+    $$('#coSteps > span[data-s]').forEach(s => { const k = +s.dataset.s; s.className = k === n ? 'on' : (k < n ? 'done' : ''); s.setAttribute('aria-current', k === n ? 'step' : 'false'); });
+    bBack.hidden = n === 1;
+    bNext.className = 'btn ' + (n === 3 ? 'btn-wa' : n === 2 ? 'btn-dark' : 'btn-gold');
+    bNext.innerHTML = n === 1 ? 'Continue to pay' : n === 2 ? 'I have paid' : '<svg width="20" height="20"><use href="#wa"/></svg>Send on WhatsApp';
+    if (n === 2) {
+      refresh(); drawQR();
+      $('#tApps').hidden = !isMobile;
+      setTab(isMobile ? 'tApps' : 'tQr');
+      $('#paySub').textContent = isMobile ? 'Tap your UPI app, or scan the QR from another phone.' : 'Scan this QR with any UPI app on your phone.';
+    }
+    const body = st[n]; body.scrollTop = 0;
+    const h = body.querySelector('h3'); if (h) { h.setAttribute('tabindex','-1'); h.focus({preventScroll: true}); }
+  };
+
+  const openCo = () => {
+    lastFocus = document.activeElement;
+    const tv = tryIn.value.trim(); if (tv && !$('#iShop').value) $('#iShop').value = tv;
+    co.classList.add('open'); co.setAttribute('aria-hidden','false'); document.body.style.overflow = 'hidden';
+    co.inert = false; show(1); refresh(); setTimeout(() => ($('#iShop').value ? ($('#iName').value ? $('#iPhone') : $('#iName')) : $('#iShop')).focus(), 320);
+  };
+  const closeCo = () => {
+    co.classList.remove('open'); co.setAttribute('aria-hidden','true'); document.body.style.overflow = '';
+    launched = false; co.inert = true; if (lastFocus) lastFocus.focus();
+  };
+  $$('[data-buy]').forEach(b => b.addEventListener('click', openCo));
+  $('#coX').addEventListener('click', closeCo);
+  let downOnBack = false;
+  co.addEventListener('pointerdown', e => { downOnBack = e.target === co; });
+  co.addEventListener('click', e => { if (e.target === co && downOnBack) closeCo(); downOnBack = false; });
+  document.addEventListener('keydown', e => {
+    if (!co.classList.contains('open')) return;
+    if (e.key === 'Escape') closeCo();
+    if (e.key === 'Tab') {
+      const f = $$('#co button, #co input, #co textarea, #co a, #co [tabindex="-1"]').filter(el => !el.closest('[hidden]') && !el.hidden && el.offsetParent !== null && el.tabIndex >= 0);
+      if (!f.length) return; const first = f[0], last = f[f.length-1];
+      if (!co.contains(document.activeElement)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); return; }
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  /* amount options */
+  $$('.amt-opt').forEach(b => b.addEventListener('click', () => {
+    amtMode = b.dataset.amt; $$('.amt-opt').forEach(o => o.setAttribute('aria-checked', o === b));
+    $('#fAmt').hidden = amtMode !== 'other'; if (amtMode === 'other') $('#iAmt').focus(); refresh();
+  }));
+  $('#iAmt').addEventListener('input', e => { let v = e.target.value.replace(/[^\d.]/g, ''); const p = v.split('.'); if (p.length > 2) v = p[0] + '.' + p.slice(1).join(''); if (p[1] && p[1].length > 2) v = p[0] + '.' + p[1].slice(0,2); e.target.value = v; $('#fAmt').classList.remove('err'); refresh(); });
+  $('#iPhone').addEventListener('input', e => { let d = e.target.value.replace(/\D/g, ''); if (d.length > 10) d = d.replace(/^(?:91|0)/, ''); e.target.value = d.slice(0,10); $('#fPhone').classList.remove('err'); });
+  ['Name','Shop','Addr'].forEach(k => $('#i'+k).addEventListener('input', () => $('#f'+k).classList.remove('err')));
+  $('#iShop').addEventListener('input', refresh);
+
+  const validate = () => {
+    let ok = true, firstBad = null;
+    const bad = (f, i) => { $(f).classList.add('err'); ok = false; firstBad = firstBad || $(i); };
+    if (!$('#iShop').value.trim()) bad('#fShop', '#iShop');
+    if (!$('#iName').value.trim()) bad('#fName', '#iName');
+    if (!/^[6-9]\d{9}$/.test($('#iPhone').value)) bad('#fPhone', '#iPhone');
+    if ($('#iAddr').value.trim().length < 5) bad('#fAddr', '#iAddr');
+    if (amtMode === 'other') {
+      const v = parseFloat($('#iAmt').value);
+      if (!(v >= 1 && v <= PRICE)) bad('#fAmt', '#iAmt'); else amount = Math.round(v * 100) / 100;
+    } else amount = PRICE;
+    if (firstBad) firstBad.focus();
+    return ok;
+  };
+  $('#st1').addEventListener('submit', e => { e.preventDefault(); bNext.click(); });
+
+  let geo = '';
+  $('#bLoc').addEventListener('click', () => {
+    const out = $('#locOut');
+    if (!navigator.geolocation) { out.textContent = 'Location not available. Type the address above.'; return; }
+    out.textContent = 'Getting location…';
+    navigator.geolocation.getCurrentPosition(p => {
+      const {latitude: la, longitude: lo} = p.coords; geo = `https://maps.google.com/?q=${la.toFixed(6)},${lo.toFixed(6)}`;
+      out.innerHTML = ''; const a = document.createElement('a'); a.href = geo; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '📍 Location added (check on map)'; out.appendChild(a);
+    }, () => { out.textContent = 'Could not get location. You can send it in WhatsApp later.'; }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
+  });
+
+  const waMessage = () => {
+    const utr = $('#iUtr').value.trim();
+    const insta = $('#iInsta').value.trim().replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
+    return [
+      'Hi Rovs Productions, I have paid for the Customised Jewellery App.',
+      '',
+      `Payment: ${inr(amount)} · Ref ${order.ref}`,
+      utr ? `UPI transaction ID: ${utr}` : 'UPI transaction ID: (screenshot attached)',
+      '',
+      `1️⃣ Dukaan ka naam: ${$('#iShop').value.trim()}`,
+      `2️⃣ Malik ka naam: ${$('#iName').value.trim()}`,
+      `3️⃣ Address: ${$('#iAddr').value.trim().replace(/\s*\n\s*/g, ', ')}${geo ? `\n   📍 ${geo}` : ''}`,
+      `4️⃣ Instagram page: ${insta ? 'https://instagram.com/' + insta : '-'}`,
+      '5️⃣ Logo: (attaching in this chat)',
+      '',
+      `WhatsApp: +91 ${$('#iPhone').value}`,
+    ].join('\n');
+  };
+
+  bNext.addEventListener('click', () => {
+    if (step === 1) { if (validate()) show(2); }
+    else if (step === 2) show(3);
+    else { window.open(`https://wa.me/${WA}?text=${encodeURIComponent(waMessage())}`, '_blank', 'noopener'); toast('Opening WhatsApp…'); }
+  });
+  bBack.addEventListener('click', () => show(step - 1));
+
+  /* UPI app launch */
+  $$('.app').forEach(b => b.addEventListener('click', () => {
+    launched = true;
+    location.href = appLink(b.dataset.app);
+    setTimeout(() => { if (document.visibilityState === 'visible' && launched) toast('App didn\'t open? Try Scan QR or UPI ID'); }, 2500);
+  }));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && launched && step === 2) { launched = false; setTimeout(() => { toast('Paid? Tap "I have paid"'); bNext.focus(); }, 300); }
+  });
+
+  /* copy + download */
+  $$('[data-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.copy, 'UPI ID copied')));
+  $('#copyAmt').addEventListener('click', () => copy(String(amount), 'Amount copied'));
+  $('#copyNote').addEventListener('click', () => copy(note(), 'Note copied'));
+  $('#dlQr').addEventListener('click', () => {
+    if (typeof qrcode !== 'function') { toast('QR unavailable. Use the UPI ID tab'); setTab('tId'); return; }
+    const src = $('#qr'), pad = 60, w = src.width + pad * 2, h = src.height + pad * 2 + 120;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    x.fillStyle = '#ffffff'; x.fillRect(0,0,w,h); x.drawImage(src, pad, pad);
+    x.fillStyle = '#1d1410'; x.textAlign = 'center'; x.font = '700 30px Georgia,serif'; x.fillText(`Pay ${inr(amount)} · ${PAYEE}`, w/2, src.height + pad + 50);
+    x.font = '600 22px sans-serif'; x.fillStyle = '#7a6342'; x.fillText(`${VPA} · Ref ${order.ref}`, w/2, src.height + pad + 88);
+    const a = document.createElement('a'); a.download = `rovs-upi-${order.ref}.png`; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+    toast('QR saved. Scan it from your gallery');
+  });
+
+  if (window.visualViewport) { const vv = visualViewport, fit = () => co.style.setProperty('--vvh', vv.height + 'px'); vv.addEventListener('resize', fit); fit(); }
+  if (location.hash === '#buy') setTimeout(openCo, 400);
+})();
+</script>
+</body>
+</html>
