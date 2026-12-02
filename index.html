@@ -931,20 +931,17 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     return parts.join('&');
   };
   const here = () => location.href.split('#')[0] + '#pay';
-  // Package-locked Android intents only. Bare upi:// opens Tata Neu / random apps → "request type not supported".
-  // Never put S.browser_fallback_url — Chrome reopens this site.
+  // Package-locked launches. Never bare upi:// (opens Tata Neu). Never S.browser_fallback_url.
   const PKG = { gpay: 'com.google.android.apps.nbu.paisa.user', phonepe: 'com.phonepe.app', paytm: 'net.one97.paytm', bhim: 'in.org.npci.upiapp' };
   const appLinks = app => {
     const q = upiQuery();
     if (!PKG[app]) return [];
-    if (isAndroid) {
-      return [`intent://pay?${q}#Intent;scheme=upi;package=${PKG[app]};end`];
-    }
-    if (app === 'gpay') return ['gpay://upi/pay?' + q, 'tez://upi/pay?' + q];
-    if (app === 'phonepe') return ['phonepe://pay?' + q];
-    if (app === 'paytm') return ['paytmmp://pay?' + q];
-    if (app === 'bhim') return ['bhim://upi/pay?' + q];
-    return [];
+    const intent = `intent://upi/pay?${q}#Intent;scheme=upi;package=${PKG[app]};end`;
+    if (app === 'gpay') return isAndroid ? ['tez://upi/pay?' + q, 'gpay://upi/pay?' + q, intent] : ['gpay://upi/pay?' + q, 'tez://upi/pay?' + q];
+    if (app === 'phonepe') return isAndroid ? ['phonepe://pay?' + q, intent] : ['phonepe://pay?' + q];
+    if (app === 'paytm') return isAndroid ? ['paytmmp://pay?' + q, intent] : ['paytmmp://pay?' + q];
+    if (app === 'bhim') return isAndroid ? ['bhim://upi/pay?' + q, intent] : ['bhim://upi/pay?' + q];
+    return [intent];
   };
   const chromeLink = () => `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end`;
 
@@ -1156,18 +1153,20 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   syncFeatCount();
 
   async function createOrder() {
-    if (srv.id && srv.token) { show(3); startTimer(); return; }
-    const old = bNext.innerHTML; bNext.classList.add('busy'); bNext.innerHTML = 'Creating secure order…';
+    if (srv.id && srv.token) { show(3); startTimer(); drawQR(); return true; }
+    bNext.classList.add('busy'); bNext.innerHTML = 'Creating secure order…';
     try {
       const d = await api('/api/orders', {method: 'POST', body: JSON.stringify({shop: $('#iShop').value, name: $('#iName').value, phone: $('#iPhone').value, addr: $('#iAddr').value,
         insta: $('#iInsta').value, geo, features: feats(), notes: $('#iNotes').value, amount: amtMode === 'other' ? amount : undefined})});
       Object.assign(srv, {id: d.id, token: d.token, expiresAt: d.expiresAt});
       order.ref = d.ref; amount = d.amount; $('#sRef').textContent = d.ref; $('#dRef').textContent = d.ref; store.set('rp_ref', d.ref);
-      $('#exactNote').hidden = false; show(3); startTimer();
+      $('#exactNote').hidden = false; show(3); startTimer(); drawQR();
+      return true;
     } catch (e) {
-      if (e.status && e.status < 500) { toast(e.message); bNext.innerHTML = old; bNext.classList.remove('busy'); return; }
-      toast('Secure order server is busy. You can still pay below.'); $('#exactNote').hidden = true; show(3);
-    } finally { bNext.classList.remove('busy'); if (step === 2) bNext.innerHTML = old; }
+      if (e.status && e.status < 500) { toast(e.message || 'Could not create order'); return false; }
+      toast('Secure order server is busy. You can still pay below.'); $('#exactNote').hidden = true; show(3); drawQR();
+      return false;
+    } finally { bNext.classList.remove('busy'); if (step === 3) show(3); }
   }
   let tInt = null;
   function startTimer() {
@@ -1190,21 +1189,31 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     tick(); tInt = setInterval(tick, 1000);
   }
   $('#renew').addEventListener('click', async () => {
-    try { const d = await api(`/api/orders/${srv.id}/renew`, {method: 'POST', body: JSON.stringify({token: srv.token})}); srv.expiresAt = d.expiresAt; setTab(isMobile ? 'tApps' : 'tQr'); drawQR(); startTimer(); toast('New QR ready'); }
-    catch (e) { toast(e.message || 'Could not renew. Please WhatsApp us.'); }
+    if (!srv.id || !srv.token) { await restartPayment(); return; }
+    try {
+      const d = await api(`/api/orders/${srv.id}/renew`, {method: 'POST', body: JSON.stringify({token: srv.token})});
+      srv.expiresAt = d.expiresAt; setTab(isMobile ? 'tApps' : 'tQr'); drawQR(); startTimer(); toast('New QR ready');
+    } catch (e) {
+      toast('Renew failed — restarting payment…');
+      await restartPayment();
+    }
   });
   async function restartPayment() {
-    clearInterval(tInt); clearInterval(poll);
+    if (!validate() && step >= 1) { show(1); toast('Fill shop details first, then restart pay'); return; }
+    clearInterval(tInt); clearInterval(poll); poll = null;
     Object.assign(srv, { id: null, token: null, expiresAt: null });
     launched = false; simple = false;
     const sq = $('#simpleQr'); if (sq) sq.checked = false;
-    $('#askBox').hidden = true; $('#failBox').hidden = true; $('#expBox').hidden = true;
+    $('#askBox').hidden = true; $('#failBox').hidden = true; $('#expBox').hidden = true; $('#timer').hidden = true;
     const ls = $('#liveStatus'); if (ls) { ls.hidden = true; ls.className = 'status'; }
     try { sessionStorage.removeItem('rp_checkout'); } catch (e) {}
+    // New local ref so note/QR change immediately even if API is slow
+    order.ref = 'RP' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
+    store.set('rp_ref', order.ref); $('#sRef').textContent = order.ref; $('#dRef').textContent = order.ref; refresh();
     toast('Restarting payment…');
-    await createOrder();
+    const ok = await createOrder();
     setTab(isMobile ? 'tApps' : 'tQr');
-    toast('Payment restarted · new order ready');
+    toast(ok ? 'Payment restarted · tap GPay / PhonePe' : 'Order server busy — pay with QR / mobile anyway');
   }
   $('#restartPay').addEventListener('click', restartPayment);
   $('#restartExp').addEventListener('click', restartPayment);
@@ -1235,28 +1244,30 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   function launchUpi(app) {
     saveCheckout();
     if (app === 'any' || !PKG[app]) {
-      setTab('tQr'); toast('Scan QR with GPay or PhonePe — safest for personal UPI.');
+      setTab('tQr'); drawQR(); toast('Scan this QR in GPay or PhonePe.');
       return;
     }
     if (inApp) { $('#inAppBox').hidden = false; setTab('tQr'); toast('Open in Chrome, or scan the QR / pay to mobile.'); return; }
     const links = appLinks(app);
     if (!links.length) { setTab('tQr'); toast('Use Scan QR or pay to mobile 73557 57202.'); return; }
     launched = true;
-    // Direct navigation to package-locked intent. No iframe, no bare upi:// (opens Tata Neu).
-    try { location.href = links[0]; } catch (e) {}
-    if (links[1]) setTimeout(() => {
-      if (document.visibilityState === 'visible' && launched) {
-        try { location.href = links[1]; } catch (e) {}
-      }
-    }, 700);
+    // Prefer <a> click (works better than location.href for custom schemes on Android Chrome).
+    const openLink = (href) => {
+      try {
+        const a = document.createElement('a'); a.href = href; a.style.display = 'none'; document.body.appendChild(a); a.click(); a.remove();
+      } catch (e) { try { location.href = href; } catch (_) {} }
+    };
+    openLink(links[0]);
+    if (links[1]) setTimeout(() => { if (document.visibilityState === 'visible' && launched) openLink(links[1]); }, 600);
+    if (links[2]) setTimeout(() => { if (document.visibilityState === 'visible' && launched) openLink(links[2]); }, 1200);
     setTimeout(() => {
       if (document.visibilityState === 'visible' && launched) {
         launched = false;
         toast('App didn’t open. Use Scan QR or Pay to mobile.');
-        setTab('tQr');
+        setTab('tQr'); drawQR();
         $('#failBox').hidden = false;
       }
-    }, 2200);
+    }, 2800);
   }
   $$('.app').forEach(b => b.addEventListener('click', () => {
     if (srv.id && srv.token) api(`/api/orders/${srv.id}/attempt`, {method: 'POST', body: JSON.stringify({token: srv.token, app: b.dataset.app})}).catch(() => {});
@@ -1306,7 +1317,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   });
 
   if (window.visualViewport) { const vv = visualViewport, fit = () => co.style.setProperty('--vvh', vv.height + 'px'); vv.addEventListener('resize', fit); fit(); }
-  if (location.hash === '#buy' || location.hash === '#pay') setTimeout(() => {
+  if (location.hash === '#buy' || location.hash === '#pay') setTimeout(async () => {
     try {
       const raw = sessionStorage.getItem('rp_checkout');
       const s = raw ? JSON.parse(raw) : null;
@@ -1315,8 +1326,15 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
         $('#iAddr').value = s.addr || ''; $('#iInsta').value = s.insta || ''; $('#iNotes').value = s.notes || '';
         $$('.feat-chip').forEach(c => c.setAttribute('aria-checked', (s.feats || []).includes(c.dataset.f)));
         amtMode = s.amtMode || 'full'; amount = s.amount || PRICE; order.ref = s.ref || order.ref;
-        if (s.id && s.token) Object.assign(srv, {id: s.id, token: s.token, expiresAt: s.expiresAt});
-        openCo(); if (s.id) { show(3); if (s.expiresAt) startTimer(); }
+        const expired = s.expiresAt && new Date(s.expiresAt).getTime() <= Date.now();
+        openCo();
+        if (s.id && s.token && !expired) {
+          Object.assign(srv, {id: s.id, token: s.token, expiresAt: s.expiresAt});
+          show(3); startTimer(); drawQR();
+        } else if (s.id) {
+          // Stale/expired order from a previous UPI jump — mint a fresh one
+          show(3); await restartPayment();
+        }
         return;
       }
     } catch (e) {}
