@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://rovs-pay-api.onrender.com http://127.0.0.1:8790; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style>html.framed body{display:none}</style>
 <script>if(window.top!==window.self){document.documentElement.className+=' framed';try{window.top.location=window.self.location}catch(e){}}</script>
@@ -359,6 +359,27 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
 .fld.ok input{border-color:#2e9e5b}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
 </style>
+<style>
+.feat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 16px}
+.feat-chip{position:relative;text-align:left;padding:12px 12px 12px 48px;border-radius:14px;border:1.5px solid #e6d5b2;background:#fff;cursor:pointer;transition:transform .15s,border-color .15s,background .15s,box-shadow .15s;font:inherit;color:#2a1607}
+.feat-chip .fe{position:absolute;left:12px;top:12px;font-size:22px;line-height:1}
+.feat-chip b{display:block;font-size:13.5px}.feat-chip small{display:block;font-size:11.5px;color:#7a6342;margin-top:2px}
+.feat-chip:hover{transform:translateY(-1px);box-shadow:0 8px 18px -12px rgba(42,22,7,.5)}
+.feat-chip[aria-checked=true]{border-color:#a8772b;background:linear-gradient(180deg,#fff8e8,#fdeec8)}
+.feat-chip[aria-checked=true]::after{content:"✓";position:absolute;right:10px;top:8px;width:22px;height:22px;border-radius:50%;background:#a8772b;color:#fff;font:800 13px/22px sans-serif;text-align:center;animation:popin .25s}
+.fcount{color:#a8772b;white-space:nowrap}
+.timer{display:flex;align-items:center;gap:8px;margin:2px 0 12px;font-size:13.5px;color:#5a4428;flex-wrap:wrap}
+.tdot,.sdot{width:9px;height:9px;border-radius:50%;background:#2e9e5b;box-shadow:0 0 0 0 rgba(46,158,91,.6);animation:pulse 1.6s infinite}
+.tbar{flex:1 1 120px;height:5px;border-radius:5px;background:#efe3c8;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#a8772b,#e6b85c);transition:width 1s linear}
+.timer.low .tdot{background:#d9534f}.timer.low b{color:#c0392b}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(46,158,91,0)}100%{box-shadow:0 0 0 0 rgba(46,158,91,0)}}
+.exact{font-size:12.5px;padding:10px 12px;border-radius:12px;background:#f3f8ef;border:1px solid #cfe5c2;color:#2c4a20;margin-bottom:12px}
+.expired{padding:18px;border-radius:16px;background:#fff1ef;border:1.5px solid #f0b8ae;text-align:center;margin:10px 0;animation:popin .3s}.expired p{font-size:13px;color:#7a5a42;margin:4px 0 10px}
+.status{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;border-radius:999px;background:#fff7e6;border:1px solid #e6c67a;font-size:13.5px;font-weight:700}
+.status.ok{background:#eaf7ef;border-color:#9bd3b0;color:#1d6b3e}.status.ok .sdot{background:#2e9e5b;animation:none}
+.status.bad{background:#fff1ef;border-color:#f0b8ae;color:#a33}.status.bad .sdot{background:#d9534f;animation:none}
+.busy{opacity:.7;pointer-events:none}
+</style>
 </head>
 <body>
 
@@ -570,8 +591,9 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
       <div class="co-top">
         <div class="co-steps" id="coSteps" aria-label="Checkout progress">
           <span data-s="1"><i>1</i> <span class="t">Details</span></span><span class="sep"></span>
-          <span data-s="2"><i>2</i> <span class="t">Pay</span></span><span class="sep"></span>
-          <span data-s="3"><i>3</i> <span class="t">Confirm</span></span>
+          <span data-s="2"><i>2</i> <span class="t">Features</span></span><span class="sep"></span>
+          <span data-s="3"><i>3</i> <span class="t">Pay</span></span><span class="sep"></span>
+          <span data-s="4"><i>4</i> <span class="t">Confirm</span></span>
         </div>
         <button class="co-x" id="coX" aria-label="Close checkout"><svg><use href="#xx"/></svg></button>
       </div>
@@ -596,9 +618,37 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
         <button type="submit" hidden></button>
       </form>
 
+      <!-- features -->
+      <div class="co-body" id="stF" hidden>
+        <h3>Which features do you need?</h3>
+        <p class="sub">Tap everything you want in your app. <span lang="hi">Jo chahiye, sab chuniye.</span> <b id="fCount" class="fcount">0 selected</b></p>
+        <div class="feat-grid" role="group" aria-label="App features">
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="live_rates"><span class="fe">📈</span><b>Live gold &amp; silver rates</b><small>Roz ka rate</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="catalogue"><span class="fe">💍</span><b>Design catalogue</b><small>Photo, weight, price</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="orders"><span class="fe">🛍️</span><b>Orders &amp; booking</b><small>Ghar baithe order</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="rate_alerts"><span class="fe">🔔</span><b>Rate alerts</b><small>Notification</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="gold_scheme"><span class="fe">🪙</span><b>Gold savings scheme</b><small>Monthly kisht</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="old_gold"><span class="fe">♻️</span><b>Old gold exchange</b><small>Purana sona</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="repair"><span class="fe">🛠️</span><b>Repair tracking</b><small>Repair status</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="billing"><span class="fe">🧾</span><b>Billing &amp; GST invoice</b><small>Bill banao</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="khata"><span class="fe">📒</span><b>Customer khata</b><small>Udhaar hisaab</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="ai_chat"><span class="fe">🤖</span><b>AI chat assistant</b><small>Sawaal-jawab</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="hindi"><span class="fe">🇮🇳</span><b>Hindi language</b><small>Poora Hindi mein</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="video_call"><span class="fe">📹</span><b>Video call shopping</b><small>Live dikhao</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="custom_order"><span class="fe">✏️</span><b>Custom design orders</b><small>Apna design</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="offers"><span class="fe">🎁</span><b>Offers &amp; festival sale</b><small>Discount</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="loyalty"><span class="fe">⭐</span><b>Loyalty points</b><small>Reward</small></button>
+          <button type="button" class="feat-chip" role="checkbox" aria-checked="false" data-f="certificates"><span class="fe">📜</span><b>Hallmark / certificates</b><small>BIS HUID</small></button>
+        </div>
+        <label class="fld"><span>Anything else? · Aur kuch chahiye?</span><textarea id="iNotes" maxlength="600" rows="3" placeholder="e.g. my own colours, a savings scheme with 11 instalments, Bengali language…"></textarea></label>
+      </div>
+
       <!-- step 2 -->
       <div class="co-body" id="st2" hidden>
         <h3>Pay <span id="pAmt">₹5,000</span></h3>
+        <div class="timer" id="timer" hidden><span class="tdot"></span>QR valid for <b id="tLeft">10:00</b><span class="tbar"><i id="tBar"></i></span></div>
+        <div class="exact" id="exactNote" hidden>Pay the <b>exact amount</b> shown, including paise. It's how we match your payment to your order automatically.</div>
+        <div class="expired" id="expBox" hidden><b>This QR has expired</b><p>For your safety each QR works for 10 minutes.</p><button class="btn btn-gold sm" id="renew">Get a new QR</button></div>
         <p class="sub" id="paySub">Choose how you want to pay.</p>
         <div class="tabs" role="tablist">
           <button class="tab" role="tab" id="tApps" aria-selected="true" aria-controls="pnApps">UPI apps</button>
@@ -656,6 +706,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
           <h3>Last step: send it to us on WhatsApp</h3>
           <p class="sub" style="margin-bottom:0">This page can't see your payment. Send us your UPI transaction ID (or a screenshot) with your shop details. Your order starts once we confirm the payment.</p>
           <div class="refbox">Ref: <span id="dRef">—</span></div>
+          <div class="status" id="liveStatus" hidden><span class="sdot"></span><span id="liveTxt">Waiting for confirmation…</span></div>
         </div>
         <label class="fld" id="fUtr"><span>UPI transaction ID / UTR</span><input id="iUtr" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="12-digit number from your UPI app"><em>UTR is 12 digits. Or tick the box below and send a screenshot.</em></label>
         <label class="chk"><input type="checkbox" id="iShot"> I'll send the payment screenshot on WhatsApp instead</label>
@@ -727,7 +778,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   })();
 
   /* ===== checkout ===== */
-  const co = $('#co'), st = [null, $('#st1'), $('#st2'), $('#st3')], bNext = $('#bNext'), bBack = $('#bBack');
+  const co = $('#co'), st = [null, $('#st1'), $('#stF'), $('#st2'), $('#st3')], bNext = $('#bNext'), bBack = $('#bBack');
   let step = 1, amount = PRICE, amtMode = 'full', lastFocus = null, launched = false;
   const order = { ref: store.get('rp_ref') || ('RP' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase()) };
   store.set('rp_ref', order.ref);
@@ -758,7 +809,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (q.isDark(r, col)) ctx.fillRect((col+quiet)*scale, (r+quiet)*scale, scale, scale);
   };
 
-  window.__qrReady = () => { if (step === 2) drawQR(); };
+  window.__qrReady = () => { if (step === 3) drawQR(); };
   const setTab = id => {
     [['tApps','pnApps'],['tQr','pnQr'],['tId','pnId']].forEach(([t,p]) => { const on = t === id; $('#'+t).setAttribute('aria-selected', on); $('#'+p).hidden = !on; });
   };
@@ -782,9 +833,9 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     step = n; launched = false; st.forEach((el, i) => el && (el.hidden = i !== n));
     $$('#coSteps > span[data-s]').forEach(s => { const k = +s.dataset.s; s.className = k === n ? 'on' : (k < n ? 'done' : ''); s.setAttribute('aria-current', k === n ? 'step' : 'false'); });
     bBack.hidden = n === 1;
-    bNext.className = 'btn ' + (n === 3 ? 'btn-wa' : n === 2 ? 'btn-dark' : 'btn-gold');
-    bNext.innerHTML = n === 1 ? 'Continue to pay' : n === 2 ? 'I have paid' : '<svg width="20" height="20"><use href="#wa"/></svg>Send on WhatsApp';
-    if (n === 2) {
+    bNext.className = 'btn ' + (n === 4 ? 'btn-wa' : n === 3 ? 'btn-dark' : 'btn-gold');
+    bNext.innerHTML = n === 1 ? 'Next: choose features' : n === 2 ? 'Continue to pay' : n === 3 ? 'I have paid' : '<svg width="20" height="20"><use href="#wa"/></svg>Send on WhatsApp';
+    if (n === 3) {
       refresh(); drawQR();
       $('#tApps').hidden = !isMobile; $('.app.any').hidden = isIOS;
       $('#askBox').hidden = true; $('#failBox').hidden = true;
@@ -875,6 +926,8 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
       `3️⃣ Address: ${safe($('#iAddr').value.replace(/\s*\n\s*/g, ', '))}${geo ? `\n   📍 ${geo}` : ''}`,
       `4️⃣ Instagram page: ${insta ? 'https://instagram.com/' + insta : '-'}`,
       '5️⃣ Logo: (attaching in this chat)',
+      `6️⃣ Features: ${featLabels().join(', ') || '-'}`,
+      ...(safe($('#iNotes').value) ? [`   Notes: ${safe($('#iNotes').value)}`] : []),
       '',
       `WhatsApp: +91 ${$('#iPhone').value}`,
     ].join('\n');
@@ -882,10 +935,12 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
 
   bNext.addEventListener('click', () => {
     if (step === 1) { if (validate()) show(2); }
-    else if (step === 2) show(3);
+    else if (step === 2) createOrder();
+    else if (step === 3) show(4);
     else {
       const u = $('#iUtr').value.replace(/\D/g, '');
       if (!/^\d{12}$/.test(u) && !$('#iShot').checked) { $('#fUtr').classList.add('err'); $('#iUtr').focus(); toast('Add the 12-digit UTR or tick the screenshot box'); return; }
+      claimOrder(u);
       const url = `https://wa.me/${WA}?text=${encodeURIComponent(waMessage())}`;
       const w = window.open(url, '_blank', 'noopener');
       if (!w) location.href = url;
@@ -894,6 +949,63 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   });
   bBack.addEventListener('click', () => show(step - 1));
 
+  /* ===== order API ===== */
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8790' : 'https://rovs-pay-api.onrender.com';
+  const srv = {id: null, token: null, expiresAt: null};
+  const api = async (path, opts = {}, ms = 25000) => {
+    const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+    try { const r = await fetch(API + path, {...opts, signal: ac.signal, headers: {'content-type': 'application/json'}, credentials: 'omit', referrerPolicy: 'no-referrer'}); const d = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(d.error || 'Request failed'), {status: r.status}); return d; }
+    finally { clearTimeout(t); }
+  };
+  fetch(API + '/api/health', {mode: 'cors'}).catch(() => {}); // wake the server early
+  $$('[data-buy]').forEach(b => b.addEventListener('click', () => fetch(API + '/api/health').catch(() => {})));
+  const feats = () => $$('.feat-chip[aria-checked="true"]').map(c => c.dataset.f);
+  const featLabels = () => $$('.feat-chip[aria-checked="true"] b').map(b => b.textContent);
+  $$('.feat-chip').forEach(c => c.addEventListener('click', () => { c.setAttribute('aria-checked', c.getAttribute('aria-checked') !== 'true'); const n = feats().length; $('#fCount').textContent = n + ' selected'; }));
+
+  async function createOrder() {
+    if (srv.id && srv.token) { show(3); startTimer(); return; }
+    const old = bNext.innerHTML; bNext.classList.add('busy'); bNext.innerHTML = 'Creating secure order…';
+    try {
+      const d = await api('/api/orders', {method: 'POST', body: JSON.stringify({shop: $('#iShop').value, name: $('#iName').value, phone: $('#iPhone').value, addr: $('#iAddr').value,
+        insta: $('#iInsta').value, geo, features: feats(), notes: $('#iNotes').value, amount: amtMode === 'other' ? amount : undefined})});
+      Object.assign(srv, {id: d.id, token: d.token, expiresAt: d.expiresAt});
+      order.ref = d.ref; amount = d.amount; $('#sRef').textContent = d.ref; $('#dRef').textContent = d.ref; store.set('rp_ref', d.ref);
+      $('#exactNote').hidden = false; show(3); startTimer();
+    } catch (e) {
+      if (e.status && e.status < 500) { toast(e.message); bNext.innerHTML = old; bNext.classList.remove('busy'); return; }
+      toast('Secure order server is busy. You can still pay below.'); $('#exactNote').hidden = true; show(3);
+    } finally { bNext.classList.remove('busy'); if (step === 2) bNext.innerHTML = old; }
+  }
+  let tInt = null;
+  function startTimer() {
+    clearInterval(tInt); if (!srv.expiresAt) return;
+    const end = new Date(srv.expiresAt).getTime(), total = 10 * 60e3;
+    $('#timer').hidden = false; $('#expBox').hidden = true; $('.tabs').hidden = false;
+    const tick = () => {
+      const left = Math.max(0, end - Date.now()), m = Math.floor(left / 60e3), s = Math.floor(left % 60e3 / 1000);
+      $('#tLeft').textContent = `${m}:${String(s).padStart(2, '0')}`; $('#tBar').style.width = (left / total * 100) + '%'; $('#timer').classList.toggle('low', left < 120e3);
+      if (!left) { clearInterval(tInt); if (step === 3) { $('#expBox').hidden = false; ['pnApps', 'pnQr', 'pnId'].forEach(i => $('#' + i).hidden = true); $('.tabs').hidden = true; $('#timer').hidden = true; } }
+    };
+    tick(); tInt = setInterval(tick, 1000);
+  }
+  $('#renew').addEventListener('click', async () => {
+    try { const d = await api(`/api/orders/${srv.id}/renew`, {method: 'POST', body: JSON.stringify({token: srv.token})}); srv.expiresAt = d.expiresAt; setTab(isMobile ? 'tApps' : 'tQr'); drawQR(); startTimer(); toast('New QR ready'); }
+    catch (e) { toast(e.message || 'Could not renew. Please WhatsApp us.'); }
+  });
+  let poll = null;
+  async function claimOrder(utr) {
+    if (!srv.id) return;
+    try { await api(`/api/orders/${srv.id}/claim`, {method: 'POST', body: JSON.stringify({token: srv.token, utr: utr || undefined, screenshot: $('#iShot').checked, method: simple ? 'simple' : 'upi'})}); } catch (e) {}
+    const ls = $('#liveStatus'); ls.hidden = false; ls.className = 'status'; $('#liveTxt').textContent = 'Received. Waiting for our confirmation…';
+    clearInterval(poll); const check = async () => {
+      try { const d = await api(`/api/orders/${srv.id}?token=${encodeURIComponent(srv.token)}`, {}, 15000);
+        if (d.status === 'verified') { ls.className = 'status ok'; $('#liveTxt').textContent = 'Payment confirmed ✓ We\'ll start your app!'; clearInterval(poll); confetti(); }
+        else if (d.status === 'rejected') { ls.className = 'status bad'; $('#liveTxt').textContent = 'We could not find this payment. Please WhatsApp us.'; clearInterval(poll); } } catch (e) {}
+    };
+    poll = setInterval(check, 15000);
+  }
+
   /* UPI app launch */
   $$('.app').forEach(b => b.addEventListener('click', () => {
     launched = true;
@@ -901,7 +1013,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     setTimeout(() => { if (document.visibilityState === 'visible' && launched) toast('App didn\'t open? Try Scan QR or UPI ID'); }, 2500);
   }));
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && launched && step === 2) { launched = false; setTimeout(() => { $('#askBox').hidden = false; $('#askYes').focus(); }, 300); }
+    if (document.visibilityState === 'visible' && launched && step === 3) { launched = false; setTimeout(() => { $('#askBox').hidden = false; $('#askYes').focus(); }, 300); }
   });
 
   /* copy + download */
@@ -913,9 +1025,9 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   $('#failOpen').addEventListener('click', openFail);
   $('#askNo').addEventListener('click', openFail);
   $('#askNot').addEventListener('click', () => { $('#askBox').hidden = true; });
-  $('#askYes').addEventListener('click', () => show(3));
+  $('#askYes').addEventListener('click', () => show(4));
   $('#fQr').addEventListener('click', () => { setSimple(true); setTab('tQr'); $('#pnQr').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
-  $('#fSplit').addEventListener('click', () => { amtMode = 'other'; amount = 2000; $('#iAmt').value = '2000'; $$('.amt-opt').forEach(o => o.setAttribute('aria-checked', o.dataset.amt === 'other')); $('#fAmt').hidden = false; setSimple(false); toast('Amount set to ₹2,000'); });
+  $('#fSplit').addEventListener('click', () => { amtMode = 'other'; amount = 2000; $('#iAmt').value = '2000'; $$('.amt-opt').forEach(o => o.setAttribute('aria-checked', o.dataset.amt === 'other')); $('#fAmt').hidden = false; setSimple(false); srv.id = null; srv.token = null; createOrder(); toast('Amount set to ₹2,000'); });
   $('#iUtr').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12); $('#fUtr').classList.remove('err'); $('#fUtr').classList.toggle('ok', e.target.value.length === 12); });
   $('#iShot').addEventListener('change', () => $('#fUtr').classList.remove('err'));
   function confetti() {

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://rovs-pay-api.onrender.com http://127.0.0.1:8790; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Rovs Admin · Orders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a1607;--mut:#7a6342;--gold:#a8772b;--bg:#fbf6ec;--card:#fff;--line:#eadbbd;--ok:#1d6b3e;--okb:#eaf7ef;--warn:#8a5a00;--warnb:#fff4dc;--bad:#a33;--badb:#fff1ef}
+*{box-sizing:border-box;margin:0;padding:0}
+html.framed body{display:none}
+[hidden]{display:none!important}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0,#2a1a0c,#0f0a06 70%)}
+.lcard{width:100%;max-width:380px;background:#fffaf0;border-radius:24px;padding:30px 26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.lcard h1{font:700 28px 'Playfair Display',serif;margin-bottom:4px}.lcard p{color:var(--mut);font-size:14px;margin-bottom:20px}
+.f{display:block;margin-bottom:14px}.f span{display:block;font-size:12px;font-weight:800;letter-spacing:.05em;color:#5a4428;margin-bottom:6px}
+.f input,.note-in{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.f input:focus,.note-in:focus{outline:2px solid #e6b85c;border-color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:12px;border:0;font-weight:800;font-size:14px}
+.gold{background:linear-gradient(180deg,#f2cf78,#c9971f);color:#1a1205;width:100%;padding:14px}
+.err{color:var(--bad);font-size:13.5px;min-height:20px;margin-top:8px}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 20px;background:#1a110a;color:#f3ead6}
+header h1{font:700 20px 'Playfair Display',serif;flex:1}header small{color:#c9a45a;font-size:12px}
+.hb{background:rgba(255,255,255,.08);color:#f3ead6;border:1px solid rgba(255,255,255,.15);padding:9px 14px}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.stat b{display:block;font:800 26px Manrope}.stat span{font-size:12.5px;color:var(--mut);font-weight:700}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar input{flex:1 1 240px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);font:inherit;background:#fff}
+.pill{padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--ink)}
+.pill[aria-pressed=true]{background:var(--ink);color:#f3ead6;border-color:var(--ink)}
+.list{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.shop{font-weight:800;font-size:17px;flex:1;min-width:160px}
+.amt{font:800 20px Manrope}.amt small{display:block;font-size:11px;color:var(--mut);font-weight:700;text-align:right}
+.badge{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.s-awaiting_payment{background:#f1ede4;color:#6b5c45}.s-claimed{background:var(--warnb);color:var(--warn)}.s-verified{background:var(--okb);color:var(--ok)}
+.s-rejected{background:var(--badb);color:var(--bad)}.s-expired,.s-cancelled{background:#eee;color:#888}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;font-size:13.5px}
+.grid div span{display:block;font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
+.grid div b{font-weight:700;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#fdf1d6;color:#6b4a12;border:1px solid #f0d89c}
+.notes{font-size:13.5px;background:#faf6ee;border-radius:12px;padding:10px 12px;color:#4a3820}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ok{background:#1d6b3e;color:#fff}.no{background:#fff;color:var(--bad);border:1.5px solid #f0b8ae}.wa{background:#25D366;color:#fff}.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.note-in{flex:1 1 220px;font-size:14px;padding:10px 12px}
+.utr{font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.empty{text-align:center;color:var(--mut);padding:50px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1a110a;color:#f3ead6;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;font-weight:700;z-index:20}.toast.show{opacity:1;transform:translateX(-50%)}
+.match{font-size:12.5px;color:var(--mut)}
+</style>
+<script>if(window.top!==window.self){document.documentElement.className='framed';}</script>
+</head>
+<body>
+<section class="login" id="login">
+  <form class="lcard" id="lf" autocomplete="on">
+    <h1>Rovs Admin</h1>
+    <p>Orders, payments and feature requests.</p>
+    <label class="f"><span>Phone number</span><input id="lp" type="tel" inputmode="numeric" autocomplete="username" required placeholder="10-digit number"></label>
+    <label class="f"><span>Password</span><input id="lw" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+    <button class="btn gold" id="lb">Log in</button>
+    <div class="err" id="le" role="alert"></div>
+  </form>
+</section>
+
+<div id="app" hidden>
+  <header><h1>Orders <small id="sub"></small></h1><button class="btn hb" id="exp">Export CSV</button><button class="btn hb" id="rf">Refresh</button><button class="btn hb" id="lo">Log out</button></header>
+  <main>
+    <div class="stats" id="stats"></div>
+    <div class="bar">
+      <input id="q" type="search" placeholder="Search shop, name, phone, ref, UTR, amount…">
+      <span id="filters"></span>
+    </div>
+    <div class="list" id="list"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  'use strict';
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8790' : 'https://rovs-pay-api.onrender.com';
+  const $ = s => document.querySelector(s);
+  const FL = {live_rates:'Live rates', catalogue:'Catalogue', orders:'Orders & booking', rate_alerts:'Rate alerts', gold_scheme:'Gold scheme', old_gold:'Old gold exchange', repair:'Repair tracking',
+    billing:'Billing & GST', khata:'Khata', ai_chat:'AI chat', hindi:'Hindi', video_call:'Video call', custom_order:'Custom designs', offers:'Offers', loyalty:'Loyalty points', certificates:'Hallmark / certificates'};
+  const ST = {all:'All', claimed:'Needs check', verified:'Verified', awaiting_payment:'Awaiting', rejected:'Rejected', expired:'Expired'};
+  let token = null, orders = [], filter = 'claimed', timer = null;
+  try { token = sessionStorage.getItem('rv_admin'); } catch (e) {}
+  let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2200); };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const inr = n => '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const when = d => d ? new Date(d).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : '—';
+
+  async function call(path, opts = {}) {
+    const r = await fetch(API + path, {...opts, headers: {'content-type': 'application/json', ...(token ? {authorization: 'Bearer ' + token} : {})}, credentials: 'omit'});
+    if (r.status === 401 && path !== '/api/admin/login') { logout(); throw new Error('Session expired'); }
+    const ct = r.headers.get('content-type') || '';
+    const d = ct.includes('json') ? await r.json() : await r.text();
+    if (!r.ok) throw new Error(d.error || 'Request failed');
+    return d;
+  }
+  function logout() { token = null; try { sessionStorage.removeItem('rv_admin'); } catch (e) {} clearInterval(timer); $('#app').hidden = true; $('#login').hidden = false; }
+
+  $('#lf').addEventListener('submit', async e => {
+    e.preventDefault(); $('#le').textContent = ''; $('#lb').disabled = true; $('#lb').textContent = 'Checking… (server may take ~40s to wake)';
+    try {
+      const d = await call('/api/admin/login', {method: 'POST', body: JSON.stringify({phone: $('#lp').value, password: $('#lw').value})});
+      token = d.token; try { sessionStorage.setItem('rv_admin', token); } catch (e) {}
+      $('#lw').value = ''; start();
+    } catch (err) { $('#le').textContent = err.message === 'Failed to fetch' ? 'Cannot reach the server. Try again in a minute.' : err.message; }
+    finally { $('#lb').disabled = false; $('#lb').textContent = 'Log in'; }
+  });
+
+  async function load() {
+    try { const d = await call('/api/admin/orders'); orders = d.orders; $('#sub').textContent = '· pays to ' + d.vpa; render(); } catch (e) { if (token) toast(e.message); }
+  }
+  function start() { $('#login').hidden = true; $('#app').hidden = false; load(); clearInterval(timer); timer = setInterval(load, 30000); }
+
+  function render() {
+    const today = new Date().toDateString();
+    const ver = orders.filter(o => o.status === 'verified');
+    $('#stats').innerHTML = [
+      [orders.filter(o => o.status === 'claimed').length, 'Need payment check'],
+      [ver.length, 'Verified orders'],
+      [inr(ver.reduce((s, o) => s + Number(o.amount), 0)), 'Verified revenue'],
+      [orders.filter(o => new Date(o.created_at).toDateString() === today).length, 'Orders today'],
+      [orders.length, 'All checkouts'],
+    ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+    $('#filters').innerHTML = Object.entries(ST).map(([k, v]) => `<button class="pill" data-f="${k}" aria-pressed="${k === filter}">${v} ${k === 'all' ? orders.length : orders.filter(o => o.status === k).length}</button>`).join(' ');
+    const q = $('#q').value.trim().toLowerCase();
+    const rows = orders.filter(o => (filter === 'all' || o.status === filter) && (!q || [o.shop, o.name, o.phone, o.ref, o.utr, String(o.amount), o.addr].join(' ').toLowerCase().includes(q)));
+    $('#list').innerHTML = rows.length ? rows.map(card).join('') : `<div class="empty">No orders here yet.</div>`;
+  }
+  function card(o) {
+    const f = (o.features || []).map(k => `<span class="chip">${esc(FL[k] || k)}</span>`).join('') || '<span class="match">No features selected</span>';
+    const wa = `https://wa.me/91${encodeURIComponent(o.phone)}?text=${encodeURIComponent(`Namaste ${o.name} ji, Rovs Productions here about your Jewellery App order ${o.ref}.`)}`;
+    return `<article class="card" data-id="${esc(o.id)}">
+      <div class="top"><div class="shop">${esc(o.shop)} <span class="match">· ${esc(o.ref)}</span></div><span class="badge s-${esc(o.status)}">${esc(ST[o.status] || o.status)}</span>
+        <div class="amt">${inr(o.amount)}<small>${Number(o.base_amount) !== Number(o.amount) ? 'exact amount to match' : ''}</small></div></div>
+      <div class="grid">
+        <div><span>Owner</span><b>${esc(o.name)}</b></div>
+        <div><span>WhatsApp</span><b>+91 ${esc(o.phone)}</b></div>
+        <div><span>UTR / proof</span><b class="utr">${o.utr ? esc(o.utr) : o.screenshot ? 'Screenshot on WhatsApp' : '—'}</b></div>
+        <div><span>Created · Paid claim</span><b>${when(o.created_at)} · ${when(o.claimed_at)}</b></div>
+        <div><span>Address</span><b>${esc(o.addr)}${o.geo ? ` · <a href="${esc(o.geo)}" target="_blank" rel="noopener noreferrer">map</a>` : ''}</b></div>
+        <div><span>Instagram</span><b>${o.insta ? `<a href="https://instagram.com/${encodeURIComponent(o.insta)}" target="_blank" rel="noopener noreferrer">@${esc(o.insta)}</a>` : '—'}</b></div>
+        <div><span>Method</span><b>${esc(o.method || '—')}${o.verified_at ? ' · verified ' + when(o.verified_at) : ''}</b></div>
+      </div>
+      <div><div class="match" style="margin-bottom:6px;font-weight:800">FEATURES WANTED</div><div class="chips">${f}</div></div>
+      ${o.notes ? `<div class="notes"><b>Customer notes:</b> ${esc(o.notes)}</div>` : ''}
+      <div class="acts">
+        ${o.status !== 'verified' ? `<button class="btn ok" data-act="verified">✓ Mark paid</button>` : `<button class="btn ghost" data-act="claimed">Undo verify</button>`}
+        ${o.status !== 'rejected' ? `<button class="btn no" data-act="rejected">Not received</button>` : ''}
+        <a class="btn wa" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <input class="note-in" placeholder="Private note (e.g. matched in bank)" value="${esc(o.admin_note || '')}" maxlength="500"><button class="btn ghost" data-act="note">Save note</button>
+      </div>
+    </article>`;
+  }
+  $('#list').addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const c = b.closest('.card'), id = c.dataset.id, act = b.dataset.act;
+    if (act === 'rejected' && !confirm('Mark this payment as NOT received? The customer will see it on their status screen.')) return;
+    const body = act === 'note' ? {admin_note: c.querySelector('.note-in').value} : {status: act, admin_note: c.querySelector('.note-in').value};
+    b.disabled = true;
+    try { const u = await call('/api/admin/orders/' + id, {method: 'POST', body: JSON.stringify(body)}); orders = orders.map(o => o.id === id ? u : o); render(); toast(act === 'note' ? 'Note saved' : 'Updated'); }
+    catch (err) { toast(err.message); b.disabled = false; }
+  });
+  $('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
+  $('#q').addEventListener('input', render);
+  $('#rf').addEventListener('click', () => { load(); toast('Refreshed'); });
+  $('#lo').addEventListener('click', logout);
+  $('#exp').addEventListener('click', async () => {
+    try { const csv = await call('/api/admin/export.csv'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'rovs-orders.csv'; document.body.appendChild(a); a.click(); a.remove(); }
+    catch (e) { toast(e.message); }
+  });
+  if (token) start();
+})();
+</script>
+</body>
+</html>
