@@ -301,11 +301,13 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
 .amt-opt small{font-size:12px;color:#7a6342;font-weight:600}
 .amt-opt[aria-checked="true"]{border-color:#2a1607;box-shadow:0 0 0 3px rgba(42,22,7,.1)}
 .amt-opt[aria-checked="true"]::after{content:"";position:absolute;top:12px;right:12px;width:18px;height:18px;border-radius:50%;background:#2a1607 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffe3a1' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/11px no-repeat}
-.co-foot{padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #efe2c7;display:flex;gap:10px;align-items:center;background:linear-gradient(180deg,#fffaf0,#f7edd8);box-shadow:0 -12px 30px -24px rgba(42,22,7,.5)}
+.co-foot{padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid #efe2c7;display:flex;gap:8px;align-items:center;background:linear-gradient(180deg,#fffaf0,#f7edd8);box-shadow:0 -12px 30px -24px rgba(42,22,7,.5)}
 .co-foot .btn{flex:1;min-height:54px;font-size:15.5px}
 .co-foot .btn-dark{background:#2a1607;color:var(--gold-hi)}
 .co-foot .btn-dark:hover{background:#1d1410}
-.co-foot .btn-line{border:1.5px solid #e3d2b0;color:#5a4428;flex:0 0 auto;padding:0 18px;min-height:54px}
+.co-foot .btn-line{border:1.5px solid #e3d2b0;color:#5a4428;flex:0 0 auto;padding:0 14px;min-height:54px}
+.co-foot #bRestart{flex:0 0 auto;padding:0 12px;font-size:13.5px;white-space:nowrap}
+@media(max-width:420px){.co-foot #bRestart{padding:0 10px;font-size:12.5px}.co-foot .btn{font-size:14px;padding:0 12px}}
 .co-prog{height:4px;background:#efe3c8;border-radius:0}
 .co-prog i{display:block;height:100%;width:25%;background:var(--grad);transition:width .35s cubic-bezier(.2,.8,.2,1);border-radius:0 4px 4px 0}
 .quick{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
@@ -820,6 +822,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
 
       <div class="co-foot" id="coFoot">
         <button class="btn btn-line" id="bBack" hidden>Back</button>
+        <button type="button" class="btn btn-line" id="bRestart" title="Restart payment">↻ Restart</button>
         <button class="btn btn-gold" id="bNext">Continue to pay</button>
       </div>
     </div>
@@ -922,11 +925,14 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   // Personal UPI only. NEVER send mc= (esp. mc=0000) — banks treat it as merchant pay and
   // HDFC/SBI often reply with fake "bank limit" or apps say "request type not supported".
   const upiQuery = (s = simple) => {
-    const parts = [`pa=${enc(VPA)}`, `pn=${enc(UPI_NAME)}`, 'cu=INR'];
+    // CRITICAL: never encode @ in pa. encodeURIComponent → %40 and GPay/PhonePe show
+    // "7355757202%40hdfc" literally, so the payee lookup breaks.
+    const parts = [`pa=${VPA}`, `pn=${enc(UPI_NAME).replace(/%20/g, '+')}`, 'cu=INR'];
     const n = note();
     if (!s) {
       parts.push(`am=${Number(amount).toFixed(2)}`);
-      if (n) parts.push(`tn=${enc(n)}`, `tr=${enc(n)}`);
+      // ref is A–Z0–9 only — pass raw so apps don't mangle the note
+      if (n) parts.push(`tn=${n}`, `tr=${n}`);
     }
     return parts.join('&');
   };
@@ -1215,9 +1221,19 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     setTab(isMobile ? 'tApps' : 'tQr');
     toast(ok ? 'Payment restarted · tap GPay / PhonePe' : 'Order server busy — pay with QR / mobile anyway');
   }
-  $('#restartPay').addEventListener('click', restartPayment);
-  $('#restartExp').addEventListener('click', restartPayment);
-  $('#restartFail').addEventListener('click', restartPayment);
+  ['#restartPay','#restartExp','#restartFail','#bRestart'].forEach(sel => {
+    const el = $(sel); if (el) el.addEventListener('click', async () => {
+      if (step < 3) {
+        if (!validate()) { show(1); toast('Fill shop details first'); return; }
+        Object.assign(srv, { id: null, token: null, expiresAt: null });
+        toast('Creating fresh payment…');
+        await createOrder();
+        setTab(isMobile ? 'tApps' : 'tQr');
+        return;
+      }
+      await restartPayment();
+    });
+  });
   let poll = null;
   async function claimOrder(utr) {
     if (!srv.id) return;
