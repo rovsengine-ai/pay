@@ -428,6 +428,10 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
 .best-pay b{display:block;font-size:14px;margin-bottom:4px}
 .best-pay p{font-size:13px;line-height:1.45;margin:0 0 10px;color:#1d6b3e}
 .best-row{display:flex;flex-wrap:wrap;gap:8px}
+.restart-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fff7e6;border:1.5px solid #e6c67a}
+.restart-bar span{font-size:12.5px;color:#7a6342;font-weight:600}
+.restart-bar .btn{flex:0 0 auto}
+.expired .ask-row{justify-content:center;margin-top:10px}
 </style>
 </head>
 <body>
@@ -725,7 +729,11 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
         <div class="timer" id="timer" hidden><span class="tdot"></span>QR valid for <b id="tLeft">10:00</b><span class="tbar"><i id="tBar"></i></span></div>
         <div class="exact" id="exactNote" hidden>Pay the <b>exact amount</b> shown. Leave the note as it is, so we can match this payment to your order.</div>
         <div class="exact" id="inAppBox" hidden><b>You're inside Instagram or another app.</b> UPI buttons close this page from here. Tap <b>Open in Chrome</b>, or pay with the QR / UPI ID below.<div style="margin-top:8px"><button type="button" class="btn btn-gold sm" id="openChrome">Open in Chrome</button></div></div>
-        <div class="expired" id="expBox" hidden><b>This QR has expired</b><p>Tap below for a fresh QR, or pay with a UPI app / mobile number — those still work.</p><button class="btn btn-gold sm" id="renew">Get a new QR</button></div>
+        <div class="expired" id="expBox" hidden><b>This QR has expired</b><p>Tap below for a fresh QR, or restart payment for a brand-new order.</p><div class="ask-row"><button class="btn btn-gold sm" id="renew">Get a new QR</button><button type="button" class="btn btn-line sm" id="restartExp">Restart again</button></div></div>
+        <div class="restart-bar">
+          <button type="button" class="btn btn-line sm" id="restartPay">↻ Restart payment again</button>
+          <span>Fresh order · new QR · same shop details</span>
+        </div>
         <p class="sub" id="paySub">Choose how you want to pay.</p>
         <div class="tabs" role="tablist">
           <button class="tab" role="tab" id="tApps" aria-selected="true" aria-controls="pnApps">UPI apps</button>
@@ -781,6 +789,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
             <li><b>New payee cap:</b> first payment sometimes capped at ₹2,000. <button class="mini" id="fSplit">Pay ₹2,000 now</button></li>
             <li><b>Still stuck?</b> <a id="fWa" target="_blank" rel="noopener">WhatsApp us</a> for bank-transfer details.</li>
           </ol>
+          <div class="ask-row" style="margin-top:12px"><button type="button" class="btn btn-gold sm" id="restartFail">↻ Restart payment again</button></div>
           <small>If money left your account but failed, UPI refunds it automatically within 1–3 working days.</small>
         </div>
         <button class="linkbtn" id="failOpen">Payment failed? Get help</button>
@@ -1181,9 +1190,25 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     tick(); tInt = setInterval(tick, 1000);
   }
   $('#renew').addEventListener('click', async () => {
-    try { const d = await api(`/api/orders/${srv.id}/renew`, {method: 'POST', body: JSON.stringify({token: srv.token})}); srv.expiresAt = d.expiresAt; setTab('tQr'); drawQR(); startTimer(); toast('New QR ready'); }
+    try { const d = await api(`/api/orders/${srv.id}/renew`, {method: 'POST', body: JSON.stringify({token: srv.token})}); srv.expiresAt = d.expiresAt; setTab(isMobile ? 'tApps' : 'tQr'); drawQR(); startTimer(); toast('New QR ready'); }
     catch (e) { toast(e.message || 'Could not renew. Please WhatsApp us.'); }
   });
+  async function restartPayment() {
+    clearInterval(tInt); clearInterval(poll);
+    Object.assign(srv, { id: null, token: null, expiresAt: null });
+    launched = false; simple = false;
+    const sq = $('#simpleQr'); if (sq) sq.checked = false;
+    $('#askBox').hidden = true; $('#failBox').hidden = true; $('#expBox').hidden = true;
+    const ls = $('#liveStatus'); if (ls) { ls.hidden = true; ls.className = 'status'; }
+    try { sessionStorage.removeItem('rp_checkout'); } catch (e) {}
+    toast('Restarting payment…');
+    await createOrder();
+    setTab(isMobile ? 'tApps' : 'tQr');
+    toast('Payment restarted · new order ready');
+  }
+  $('#restartPay').addEventListener('click', restartPayment);
+  $('#restartExp').addEventListener('click', restartPayment);
+  $('#restartFail').addEventListener('click', restartPayment);
   let poll = null;
   async function claimOrder(utr) {
     if (!srv.id) return;
