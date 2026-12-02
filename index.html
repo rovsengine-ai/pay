@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>html.framed body{display:none}</style>
+<script>if(window.top!==window.self){document.documentElement.className+=' framed';try{window.top.location=window.self.location}catch(e){}}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Rovs Productions · Jewellery App</title>
 <meta name="description" content="Your own customised jewellery shop app: your name, your logo, live gold rate, full catalogue and orders from home. Offer price ₹5,000. Pay securely by UPI.">
@@ -341,6 +345,20 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   html{scroll-behavior:auto}
 }
 </style>
+<style>
+.simple-tg{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-size:12.5px;color:#5a4428;cursor:pointer;line-height:1.35}
+.simple-tg input,.chk input{accent-color:#a8772b;width:18px;height:18px;flex:none;margin-top:1px}
+.chk{display:flex;gap:10px;align-items:center;font-size:14px;color:#5a4428;margin:4px 0 10px;cursor:pointer}
+.linkbtn{background:none;border:0;color:#a8772b;font-weight:800;font-size:14px;text-decoration:underline;cursor:pointer;margin:14px 0 4px;padding:6px 0}
+.ask{margin-top:16px;padding:16px;border-radius:16px;background:#fff7e6;border:1.5px solid #e6c67a;animation:popin .35s cubic-bezier(.2,1.4,.4,1)}
+.ask-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn.sm{padding:10px 16px;font-size:14px;min-height:0}
+.fail{margin-top:14px;padding:16px 18px;border-radius:16px;background:#fff1ef;border:1.5px solid #f0b8ae;color:#4a2a1a;font-size:14px;animation:popin .35s ease}
+.fail ol{padding-left:18px;display:grid;gap:10px;margin:10px 0}.fail .mini{margin-left:6px;vertical-align:middle}.fail a{color:#128c4b;font-weight:800}
+.fail small{color:#7a5a42}
+@keyframes popin{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+.fld.ok input{border-color:#2e9e5b}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:9999}
+</style>
 </head>
 <body>
 
@@ -603,14 +621,31 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
               <b>Scan with any UPI app</b>
               <ol><li>Open GPay, PhonePe, Paytm or BHIM</li><li>Tap <b>Scan</b> and point at this code</li><li>Check the amount and pay</li></ol>
               <button class="mini" id="dlQr"><svg><use href="#dl"/></svg>Download QR</button>
+              <label class="simple-tg"><input type="checkbox" id="simpleQr"> Payment failing? Use a simple QR (you type the amount)</label>
             </div>
           </div>
         </div>
         <div id="pnId" role="tabpanel" aria-labelledby="tId" hidden>
           <div class="vpa"><div><span>UPI ID</span><b>7355757202@upi</b></div><button class="mini" data-copy="7355757202@upi"><svg><use href="#copy"/></svg>Copy</button></div>
+          <div class="vpa"><div><span>Or pay to mobile number</span><b>73557 57202</b></div><button class="mini" data-copy="7355757202" data-label="Number copied"><svg><use href="#copy"/></svg>Copy</button></div>
           <div class="vpa"><div><span>Amount</span><b id="idAmt">₹5,000</b></div><button class="mini" id="copyAmt"><svg><use href="#copy"/></svg>Copy</button></div>
           <div class="vpa"><div><span>Add this note</span><b id="idNote">—</b></div><button class="mini" id="copyNote"><svg><use href="#copy"/></svg>Copy</button></div>
         </div>
+        <div class="ask" id="askBox" hidden role="alertdialog" aria-labelledby="askT">
+          <b id="askT">Did the payment go through?</b>
+          <div class="ask-row"><button class="btn btn-gold sm" id="askYes">Yes, paid ✓</button><button class="btn btn-line sm" id="askNo">No, it failed</button><button class="btn btn-line sm" id="askNot">Not yet</button></div>
+        </div>
+        <div class="fail" id="failBox" hidden>
+          <b>Payment failed? Don't worry, your money is safe. Try one of these:</b>
+          <ol>
+            <li><b>Simple QR:</b> scan this QR and type the amount yourself. <button class="mini" id="fQr">Show simple QR</button></li>
+            <li><b>Pay to mobile number:</b> in GPay/PhonePe tap <i>Pay phone number</i> → <b>73557 57202</b>. <button class="mini" data-copy="7355757202" data-label="Number copied">Copy number</button></li>
+            <li><b>Split it:</b> some banks limit new payees to ₹2,000 at first. Pay ₹2,000 now and the rest later. <button class="mini" id="fSplit">Pay ₹2,000 now</button></li>
+            <li><b>Still stuck?</b> <a id="fWa" target="_blank" rel="noopener">WhatsApp us</a> and we'll send bank-transfer details.</li>
+          </ol>
+          <small>If money left your account but failed, UPI refunds it automatically within 1–3 working days.</small>
+        </div>
+        <button class="linkbtn" id="failOpen">Payment failed? Get help</button>
         <div class="note"><svg><use href="#info"/></svg><span>Your UPI app shows the account holder's bank-registered name. Check the UPI ID is <b>7355757202@upi</b>. If an app button doesn't open or the app blocks the payment, use <b>Scan QR</b>.</span></div>
       </div>
 
@@ -622,7 +657,8 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
           <p class="sub" style="margin-bottom:0">This page can't see your payment. Send us your UPI transaction ID (or a screenshot) with your shop details. Your order starts once we confirm the payment.</p>
           <div class="refbox">Ref: <span id="dRef">—</span></div>
         </div>
-        <label class="fld"><span>UPI transaction ID / UTR (optional)</span><input id="iUtr" inputmode="numeric" maxlength="22" placeholder="12-digit number from your UPI app"></label>
+        <label class="fld" id="fUtr"><span>UPI transaction ID / UTR</span><input id="iUtr" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="12-digit number from your UPI app"><em>UTR is 12 digits. Or tick the box below and send a screenshot.</em></label>
+        <label class="chk"><input type="checkbox" id="iShot"> I'll send the payment screenshot on WhatsApp instead</label>
         <p style="font-size:12.5px;color:#7a6342">You'll find it in your UPI app's payment history. You can also attach a screenshot in WhatsApp.</p>
       </div>
 
@@ -636,7 +672,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" async crossorigin="anonymous" referrerpolicy="no-referrer" onload="window.__qrReady&&window.__qrReady()"></script>
+<script src="qrcode.min.js"></script>
 <script>
 (() => {
   'use strict';
@@ -700,7 +736,8 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   const clean = s => s.replace(/[^A-Za-z0-9 \-]/g, '').replace(/\s+/g, ' ').trim();
   const note = () => clean(`Jewellery App ${order.ref}`).slice(0, 40);
   const enc = encodeURIComponent;
-  const upiQuery = () => `pa=${VPA}&pn=${enc(PAYEE)}&am=${amount.toFixed(2)}&cu=INR&tn=${enc(note())}`;
+  let simple = false;
+  const upiQuery = (s = simple) => s ? `pa=${VPA}&pn=${enc(PAYEE)}&cu=INR` : `pa=${VPA}&pn=${enc(PAYEE)}&am=${amount.toFixed(2)}&cu=INR&tn=${enc(note())}`;
   const PKG = {gpay: 'com.google.android.apps.nbu.paisa.user', phonepe: 'com.phonepe.app', paytm: 'net.one97.paytm', bhim: 'in.org.npci.upiapp'};
   const IOS = {gpay: 'gpay://upi/pay?', phonepe: 'phonepe://pay?', paytm: 'paytmmp://pay?', bhim: 'bhim://upi/pay?'};
   const appLink = app => {
@@ -714,7 +751,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     const cv = $('#qr'); const ctx = cv.getContext('2d');
     $('#dlQr').hidden = typeof qrcode !== 'function';
     if (typeof qrcode !== 'function') { ctx.fillStyle = '#fff'; ctx.fillRect(0,0,cv.width,cv.height); ctx.fillStyle = '#2a1607'; ctx.font = '700 13px Manrope,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('QR unavailable offline', cv.width/2, cv.height/2 - 8); ctx.fillText('Use the UPI ID tab', cv.width/2, cv.height/2 + 12); return; }
-    const q = qrcode(0, 'M'); q.addData('upi://pay?' + upiQuery()); q.make();
+    const q = qrcode(0, 'M'); q.addData('upi://pay?' + upiQuery(simple)); q.make();
     const n = q.getModuleCount(), quiet = 4, scale = Math.max(4, Math.floor(432 / (n + quiet*2)));
     const px = (n + quiet*2) * scale; cv.width = cv.height = px;
     ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,px,px); ctx.fillStyle = '#1d1410';
@@ -749,7 +786,8 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     bNext.innerHTML = n === 1 ? 'Continue to pay' : n === 2 ? 'I have paid' : '<svg width="20" height="20"><use href="#wa"/></svg>Send on WhatsApp';
     if (n === 2) {
       refresh(); drawQR();
-      $('#tApps').hidden = !isMobile;
+      $('#tApps').hidden = !isMobile; $('.app.any').hidden = isIOS;
+      $('#askBox').hidden = true; $('#failBox').hidden = true;
       setTab(isMobile ? 'tApps' : 'tQr');
       $('#paySub').textContent = isMobile ? 'Tap your UPI app, or scan the QR from another phone.' : 'Scan this QR with any UPI app on your phone.';
     }
@@ -821,18 +859,20 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     }, () => { out.textContent = 'Could not get location. You can send it in WhatsApp later.'; }, {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
   });
 
+  const safe = s => String(s).replace(/[\u0000-\u0008\u000B-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '').trim();
   const waMessage = () => {
-    const utr = $('#iUtr').value.trim();
+    const utr = $('#iUtr').value.replace(/\D/g, '');
     const insta = $('#iInsta').value.trim().replace(/^@+/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '');
     return [
       'Hi Rovs Productions, I have paid for the Customised Jewellery App.',
       '',
       `Payment: ${inr(amount)} · Ref ${order.ref}`,
-      utr ? `UPI transaction ID: ${utr}` : 'UPI transaction ID: (screenshot attached)',
+      utr ? `UPI transaction ID / UTR: ${utr}` : 'UPI transaction ID: (screenshot attached)',
+      ...(simple ? ['(Paid using simple QR / manual UPI)'] : []),
       '',
-      `1️⃣ Dukaan ka naam: ${$('#iShop').value.trim()}`,
-      `2️⃣ Malik ka naam: ${$('#iName').value.trim()}`,
-      `3️⃣ Address: ${$('#iAddr').value.trim().replace(/\s*\n\s*/g, ', ')}${geo ? `\n   📍 ${geo}` : ''}`,
+      `1️⃣ Dukaan ka naam: ${safe($('#iShop').value)}`,
+      `2️⃣ Malik ka naam: ${safe($('#iName').value)}`,
+      `3️⃣ Address: ${safe($('#iAddr').value.replace(/\s*\n\s*/g, ', '))}${geo ? `\n   📍 ${geo}` : ''}`,
       `4️⃣ Instagram page: ${insta ? 'https://instagram.com/' + insta : '-'}`,
       '5️⃣ Logo: (attaching in this chat)',
       '',
@@ -843,7 +883,14 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   bNext.addEventListener('click', () => {
     if (step === 1) { if (validate()) show(2); }
     else if (step === 2) show(3);
-    else { window.open(`https://wa.me/${WA}?text=${encodeURIComponent(waMessage())}`, '_blank', 'noopener'); toast('Opening WhatsApp…'); }
+    else {
+      const u = $('#iUtr').value.replace(/\D/g, '');
+      if (!/^\d{12}$/.test(u) && !$('#iShot').checked) { $('#fUtr').classList.add('err'); $('#iUtr').focus(); toast('Add the 12-digit UTR or tick the screenshot box'); return; }
+      const url = `https://wa.me/${WA}?text=${encodeURIComponent(waMessage())}`;
+      const w = window.open(url, '_blank', 'noopener');
+      if (!w) location.href = url;
+      toast('Opening WhatsApp…'); confetti();
+    }
   });
   bBack.addEventListener('click', () => show(step - 1));
 
@@ -854,11 +901,31 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     setTimeout(() => { if (document.visibilityState === 'visible' && launched) toast('App didn\'t open? Try Scan QR or UPI ID'); }, 2500);
   }));
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && launched && step === 2) { launched = false; setTimeout(() => { toast('Paid? Tap "I have paid"'); bNext.focus(); }, 300); }
+    if (document.visibilityState === 'visible' && launched && step === 2) { launched = false; setTimeout(() => { $('#askBox').hidden = false; $('#askYes').focus(); }, 300); }
   });
 
   /* copy + download */
-  $$('[data-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.copy, 'UPI ID copied')));
+  $$('[data-copy]').forEach(b => b.addEventListener('click', () => copy(b.dataset.copy, b.dataset.label || 'UPI ID copied')));
+  /* payment-failed recovery */
+  const setSimple = on => { simple = on; $('#simpleQr').checked = on; drawQR(); refresh(); };
+  $('#simpleQr').addEventListener('change', e => { setSimple(e.target.checked); toast(e.target.checked ? `Simple QR on. Type ${inr(amount)} in your app` : 'Amount QR on'); });
+  const openFail = () => { $('#askBox').hidden = true; $('#failBox').hidden = false; $('#fWa').href = `https://wa.me/${WA}?text=${encodeURIComponent('Hi Rovs Productions, my UPI payment for the Jewellery App failed. Ref ' + order.ref + '. Please send bank transfer details.')}`; $('#failBox').scrollIntoView({behavior: 'smooth', block: 'nearest'}); };
+  $('#failOpen').addEventListener('click', openFail);
+  $('#askNo').addEventListener('click', openFail);
+  $('#askNot').addEventListener('click', () => { $('#askBox').hidden = true; });
+  $('#askYes').addEventListener('click', () => show(3));
+  $('#fQr').addEventListener('click', () => { setSimple(true); setTab('tQr'); $('#pnQr').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
+  $('#fSplit').addEventListener('click', () => { amtMode = 'other'; amount = 2000; $('#iAmt').value = '2000'; $$('.amt-opt').forEach(o => o.setAttribute('aria-checked', o.dataset.amt === 'other')); $('#fAmt').hidden = false; setSimple(false); toast('Amount set to ₹2,000'); });
+  $('#iUtr').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12); $('#fUtr').classList.remove('err'); $('#fUtr').classList.toggle('ok', e.target.value.length === 12); });
+  $('#iShot').addEventListener('change', () => $('#fUtr').classList.remove('err'));
+  function confetti() {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const c = document.createElement('canvas'); c.className = 'confetti'; c.width = innerWidth; c.height = innerHeight; document.body.appendChild(c);
+    const x = c.getContext('2d'), P = Array.from({length: 120}, () => ({x: innerWidth / 2, y: innerHeight * .6, vx: (Math.random() - .5) * 14, vy: -Math.random() * 16 - 6, r: Math.random() * 6 + 3, c: ['#e6b85c', '#a8772b', '#25D366', '#fff3c4'][Math.random() * 4 | 0], a: Math.random() * 6}));
+    let f = 0;
+    const tick = () => { x.clearRect(0, 0, c.width, c.height); P.forEach(q => { q.vy += .45; q.x += q.vx; q.y += q.vy; q.a += .2; x.save(); x.translate(q.x, q.y); x.rotate(q.a); x.fillStyle = q.c; x.fillRect(-q.r, -q.r / 2, q.r * 2, q.r); x.restore(); }); if (++f < 110) requestAnimationFrame(tick); else c.parentNode && c.parentNode.removeChild(c); };
+    tick();
+  }
   $('#copyAmt').addEventListener('click', () => copy(String(amount), 'Amount copied'));
   $('#copyNote').addEventListener('click', () => copy(note(), 'Note copied'));
   $('#dlQr').addEventListener('click', () => {
