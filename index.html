@@ -577,7 +577,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     <aside class="co-side">
       <div class="co-merchant">
         <svg class="brand-mark"><use href="#mark"/></svg>
-        <div><b>Rovs Productions</b><small>Pays to UPI ID 7355757202@upi</small></div>
+        <div><b>Rovs Productions</b><small>UPI 7355757202@upi · bank name PARAMANAND PANDEY</small></div>
       </div>
       <div class="co-sum">
         <div class="row"><span>Item</span><b>Custom Jewellery App</b></div>
@@ -647,7 +647,8 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
       <div class="co-body" id="st2" hidden>
         <h3>Pay <span id="pAmt">₹5,000</span></h3>
         <div class="timer" id="timer" hidden><span class="tdot"></span>QR valid for <b id="tLeft">10:00</b><span class="tbar"><i id="tBar"></i></span></div>
-        <div class="exact" id="exactNote" hidden>Pay the <b>exact amount</b> shown, including paise. It's how we match your payment to your order automatically.</div>
+        <div class="exact" id="exactNote" hidden>Pay the <b>exact amount</b> shown. Leave the note as it is, so we can match this payment to your order.</div>
+        <div class="exact" id="inAppBox" hidden><b>You're inside Instagram or another app.</b> UPI buttons close this page from here. Tap <b>Open in Chrome</b>, or pay with the QR / UPI ID below.<div style="margin-top:8px"><button type="button" class="btn btn-gold sm" id="openChrome">Open in Chrome</button></div></div>
         <div class="expired" id="expBox" hidden><b>This QR has expired</b><p>For your safety each QR works for 10 minutes.</p><button class="btn btn-gold sm" id="renew">Get a new QR</button></div>
         <p class="sub" id="paySub">Choose how you want to pay.</p>
         <div class="tabs" role="tablist">
@@ -690,13 +691,14 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
           <ol>
             <li><b>Simple QR:</b> scan this QR and type the amount yourself. <button class="mini" id="fQr">Show simple QR</button></li>
             <li><b>Pay to mobile number:</b> in GPay/PhonePe tap <i>Pay phone number</i> → <b>73557 57202</b>. <button class="mini" data-copy="7355757202" data-label="Number copied">Copy number</button></li>
-            <li><b>Split it:</b> some banks limit new payees to ₹2,000 at first. Pay ₹2,000 now and the rest later. <button class="mini" id="fSplit">Pay ₹2,000 now</button></li>
+            <li><b>SBI said “bank limit” on ₹1?</b> That message is a known SBI bug on tiny test payments. Pay the real amount in <b>GPay or PhonePe</b>, not the ₹1 trial.</li>
+            <li><b>New payee cap:</b> some banks limit the first payment to ₹2,000. <button class="mini" id="fSplit">Pay ₹2,000 now</button></li>
             <li><b>Still stuck?</b> <a id="fWa" target="_blank" rel="noopener">WhatsApp us</a> and we'll send bank-transfer details.</li>
           </ol>
           <small>If money left your account but failed, UPI refunds it automatically within 1–3 working days.</small>
         </div>
         <button class="linkbtn" id="failOpen">Payment failed? Get help</button>
-        <div class="note"><svg><use href="#info"/></svg><span>Your UPI app shows the account holder's bank-registered name. Check the UPI ID is <b>7355757202@upi</b>. If an app button doesn't open or the app blocks the payment, use <b>Scan QR</b>.</span></div>
+        <div class="note"><svg><use href="#info"/></svg><span>Your UPI app shows the bank name <b>PARAMANAND PANDEY</b>, not “Rovs Productions”. Check the UPI ID is <b>7355757202@upi</b>. SBI often rejects a ₹1 test with “bank limit”. Pay the real amount, or use GPay / PhonePe / Scan QR.</span></div>
       </div>
 
       <!-- step 3 -->
@@ -732,6 +734,8 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   const ua = navigator.userAgent;
   const isAndroid = /Android/i.test(ua), isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isMobile = isAndroid || isIOS;
+  // Instagram, Facebook and WhatsApp webviews close the page when a upi:// link loads.
+  const inApp = /Instagram|FBAN|FBAV|FB_IAB|WhatsApp|Line\/|TikTok|Snapchat|Twitter|LinkedInApp/i.test(ua);
   const inr = n => '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: Number(n) % 1 ? 2 : 0, maximumFractionDigits: 2});
   const store = {get(k){try{return sessionStorage.getItem(k)}catch(e){return null}}, set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 
@@ -785,18 +789,30 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   $('#sRef').textContent = order.ref; $('#dRef').textContent = order.ref;
 
   const clean = s => s.replace(/[^A-Za-z0-9 \-]/g, '').replace(/\s+/g, ' ').trim();
-  const note = () => clean(`Jewellery App ${order.ref}`).slice(0, 40);
+  // Short note. Long remarks make SBI reject the payment with a fake "bank limit" error.
+  const note = () => String(order.ref || 'Jewellery').replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
   const enc = encodeURIComponent;
+  // Bank-registered name. A different name in the UPI link is a common reason SBI declines.
+  const UPI_NAME = 'Paramanand Pandey';
   let simple = false;
-  const upiQuery = (s = simple) => s ? `pa=${VPA}&pn=${enc(PAYEE)}&cu=INR` : `pa=${VPA}&pn=${enc(PAYEE)}&am=${amount.toFixed(2)}&cu=INR&tn=${enc(note())}`;
+  const upiQuery = (s = simple) => {
+    const parts = [`pa=${enc(VPA)}`, `pn=${enc(UPI_NAME)}`, 'mc=0000', 'cu=INR'];
+    if (!s) parts.push(`am=${Number(amount).toFixed(2)}`, `tn=${enc(note())}`);
+    return parts.join('&');
+  };
   const PKG = {gpay: 'com.google.android.apps.nbu.paisa.user', phonepe: 'com.phonepe.app', paytm: 'net.one97.paytm', bhim: 'in.org.npci.upiapp'};
-  const IOS = {gpay: 'gpay://upi/pay?', phonepe: 'phonepe://pay?', paytm: 'paytmmp://pay?', bhim: 'bhim://upi/pay?'};
+  const IOS = {gpay: 'gpay://upi/pay?', phonepe: 'phonepe://pay?', paytm: 'paytmmp://pay?', bhim: 'upi://pay?'};
+  const here = () => location.href.split('#')[0] + '#pay';
   const appLink = app => {
     const q = upiQuery();
-    if (app === 'any' || (!isAndroid && !isIOS)) return 'upi://pay?' + q;
-    if (isAndroid) return `intent://pay?${q}#Intent;scheme=upi;package=${PKG[app]};S.browser_fallback_url=${enc(location.href.split('#')[0] + '#buy')};end`;
+    if (app === 'any' || (!isAndroid && !isIOS)) {
+      if (isAndroid) return `intent://pay?${q}#Intent;scheme=upi;S.browser_fallback_url=${enc(here())};end`;
+      return 'upi://pay?' + q;
+    }
+    if (isAndroid) return `intent://pay?${q}#Intent;scheme=upi;package=${PKG[app]};S.browser_fallback_url=${enc(here())};end`;
     return IOS[app] + q;
   };
+  const chromeLink = () => `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${enc(here())};end`;
 
   const drawQR = () => {
     const cv = $('#qr'); const ctx = cv.getContext('2d');
@@ -839,8 +855,11 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
       refresh(); drawQR();
       $('#tApps').hidden = !isMobile; $('.app.any').hidden = isIOS;
       $('#askBox').hidden = true; $('#failBox').hidden = true;
-      setTab(isMobile ? 'tApps' : 'tQr');
-      $('#paySub').textContent = isMobile ? 'Tap your UPI app, or scan the QR from another phone.' : 'Scan this QR with any UPI app on your phone.';
+      const trapped = inApp;
+      $('#inAppBox').hidden = !trapped;
+      setTab(trapped || !isMobile ? 'tQr' : 'tApps');
+      $('#paySub').textContent = trapped ? 'Scan the QR, or open this page in Chrome, then tap GPay or PhonePe.' : isMobile ? 'Tap GPay or PhonePe. If it fails, use Scan QR. You will come back to this page.' : 'Scan this QR with any UPI app on your phone.';
+      if (Number(amount) > 0 && Number(amount) < 10) toast('₹1 often fails on SBI. Pay at least ₹10, or the full price.');
     }
     const body = st[n]; body.scrollTop = 0;
     const h = body.querySelector('h3'); if (h) { h.setAttribute('tabindex','-1'); h.focus({preventScroll: true}); }
@@ -1006,12 +1025,37 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     poll = setInterval(check, 15000);
   }
 
-  /* UPI app launch */
-  $$('.app').forEach(b => b.addEventListener('click', () => {
+  /* UPI app launch. Never replace this page with upi:// — that is what closed the site. */
+  const saveCheckout = () => {
+    try {
+      sessionStorage.setItem('rp_checkout', JSON.stringify({
+        shop: $('#iShop').value, name: $('#iName').value, phone: $('#iPhone').value, addr: $('#iAddr').value,
+        insta: $('#iInsta').value, notes: $('#iNotes').value, feats: feats(), amtMode, amount, ref: order.ref,
+        id: srv.id, token: srv.token, expiresAt: srv.expiresAt, at: Date.now()
+      }));
+    } catch (e) {}
+  };
+  function launchUpi(url) {
+    saveCheckout();
+    if (inApp) { $('#inAppBox').hidden = false; setTab('tQr'); toast('Open in Chrome, or scan the QR. UPI buttons close this page inside Instagram.'); return; }
     launched = true;
-    location.href = appLink(b.dataset.app);
-    setTimeout(() => { if (document.visibilityState === 'visible' && launched) toast('App didn\'t open? Try Scan QR or UPI ID'); }, 2500);
+    const a = document.createElement('a');
+    a.href = url;
+    a.rel = 'noopener';
+    // A new tab hands the UPI app off and leaves this checkout where it is.
+    // Replacing this page (location.href) is what closed the site on the second phone.
+    if (isAndroid) a.target = '_blank';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => a.remove(), 2500);
+    setTimeout(() => { if (document.visibilityState === 'visible' && launched) { launched = false; toast('App didn\'t open. Use Scan QR or copy the UPI ID.'); setTab('tQr'); } }, 1800);
+  }
+  $$('.app').forEach(b => b.addEventListener('click', () => {
+    if (srv.id && srv.token) api(`/api/orders/${srv.id}/attempt`, {method: 'POST', body: JSON.stringify({token: srv.token, app: b.dataset.app})}).catch(() => {});
+    launchUpi(appLink(b.dataset.app));
   }));
+  $('#openChrome').addEventListener('click', () => { saveCheckout(); location.href = isAndroid ? chromeLink() : here(); });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && launched && step === 3) { launched = false; setTimeout(() => { $('#askBox').hidden = false; $('#askYes').focus(); }, 300); }
   });
@@ -1052,7 +1096,22 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   });
 
   if (window.visualViewport) { const vv = visualViewport, fit = () => co.style.setProperty('--vvh', vv.height + 'px'); vv.addEventListener('resize', fit); fit(); }
-  if (location.hash === '#buy') setTimeout(openCo, 400);
+  if (location.hash === '#buy' || location.hash === '#pay') setTimeout(() => {
+    try {
+      const raw = sessionStorage.getItem('rp_checkout');
+      const s = raw ? JSON.parse(raw) : null;
+      if (s && Date.now() - s.at < 6 * 3600e3) {
+        $('#iShop').value = s.shop || ''; $('#iName').value = s.name || ''; $('#iPhone').value = s.phone || '';
+        $('#iAddr').value = s.addr || ''; $('#iInsta').value = s.insta || ''; $('#iNotes').value = s.notes || '';
+        $$('.feat-chip').forEach(c => c.setAttribute('aria-checked', (s.feats || []).includes(c.dataset.f)));
+        amtMode = s.amtMode || 'full'; amount = s.amount || PRICE; order.ref = s.ref || order.ref;
+        if (s.id && s.token) Object.assign(srv, {id: s.id, token: s.token, expiresAt: s.expiresAt});
+        openCo(); if (s.id) { show(3); if (s.expiresAt) startTimer(); }
+        return;
+      }
+    } catch (e) {}
+    if (location.hash === '#buy') openCo();
+  }, 300);
 })();
 </script>
 </body>

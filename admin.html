@@ -91,7 +91,7 @@ main{max-width:1200px;margin:0 auto;padding:20px}
   const FL = {live_rates:'Live rates', catalogue:'Catalogue', orders:'Orders & booking', rate_alerts:'Rate alerts', gold_scheme:'Gold scheme', old_gold:'Old gold exchange', repair:'Repair tracking',
     billing:'Billing & GST', khata:'Khata', ai_chat:'AI chat', hindi:'Hindi', video_call:'Video call', custom_order:'Custom designs', offers:'Offers', loyalty:'Loyalty points', certificates:'Hallmark / certificates'};
   const ST = {all:'All', claimed:'Needs check', verified:'Verified', awaiting_payment:'Awaiting', rejected:'Rejected', expired:'Expired'};
-  let token = null, orders = [], filter = 'claimed', timer = null;
+  let token = null, orders = [], filter = 'all', timer = null;
   try { token = sessionStorage.getItem('rv_admin'); } catch (e) {}
   let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2200); };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -138,14 +138,20 @@ main{max-width:1200px;margin:0 auto;padding:20px}
     const rows = orders.filter(o => (filter === 'all' || o.status === filter) && (!q || [o.shop, o.name, o.phone, o.ref, o.utr, String(o.amount), o.addr].join(' ').toLowerCase().includes(q)));
     $('#list').innerHTML = rows.length ? rows.map(card).join('') : `<div class="empty">No orders here yet.</div>`;
   }
+  function attemptsLine(o) {
+    const a = Array.isArray(o.attempts) ? o.attempts : [];
+    if (!a.length) return 'No UPI app opened yet';
+    return 'Opened UPI: ' + a.map(x => `${x.app || 'upi'} · ${when(x.at)}`).join('  ·  ');
+  }
   function card(o) {
     const f = (o.features || []).map(k => `<span class="chip">${esc(FL[k] || k)}</span>`).join('') || '<span class="match">No features selected</span>';
     const wa = `https://wa.me/91${encodeURIComponent(o.phone)}?text=${encodeURIComponent(`Namaste ${o.name} ji, Rovs Productions here about your Jewellery App order ${o.ref}.`)}`;
     return `<article class="card" data-id="${esc(o.id)}">
       <div class="top"><div class="shop">${esc(o.shop)} <span class="match">· ${esc(o.ref)}</span></div><span class="badge s-${esc(o.status)}">${esc(ST[o.status] || o.status)}</span>
         <div class="amt">${inr(o.amount)}<small>${Number(o.base_amount) !== Number(o.amount) ? 'exact amount to match' : ''}</small></div></div>
-      <div class="grid">
-        <div><span>Owner</span><b>${esc(o.name)}</b></div>
+        <div class="match">${attemptsLine(o)}</div>
+        <div class="grid">
+          <div><span>Owner</span><b>${esc(o.name)}</b></div>
         <div><span>WhatsApp</span><b>+91 ${esc(o.phone)}</b></div>
         <div><span>UTR / proof</span><b class="utr">${o.utr ? esc(o.utr) : o.screenshot ? 'Screenshot on WhatsApp' : '—'}</b></div>
         <div><span>Created · Paid claim</span><b>${when(o.created_at)} · ${when(o.claimed_at)}</b></div>
