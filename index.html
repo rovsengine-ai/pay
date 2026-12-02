@@ -283,14 +283,20 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
 .tabs{display:flex;gap:6px;padding:4px;background:#f3e7cf;border-radius:14px;margin-bottom:16px}
 .tab{flex:1;height:40px;border-radius:10px;font-size:13px;font-weight:800;color:#7a6342;transition:background .2s,color .2s}
 .tab[aria-selected="true"]{background:#fff;color:#2a1607;box-shadow:0 2px 8px -3px rgba(42,22,7,.3)}
-.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-.app{display:flex;align-items:center;gap:10px;padding:12px;border-radius:14px;border:1.5px solid #e6d5b2;background:#fff;text-align:left;font-weight:800;font-size:14px;transition:border-color .2s,transform .15s}
-.app:hover{border-color:#a8772b}
+.apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.app{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:1.5px solid #e6d5b2;background:#fff;text-align:left;font-weight:800;font-size:14px;transition:border-color .2s,transform .15s,box-shadow .2s}
+.app:hover{border-color:#a8772b;box-shadow:0 8px 20px -12px rgba(42,22,7,.35)}
 .app:active{transform:scale(.97)}
-.app i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;background:#2a1607;color:#ffe3a1;flex:none}
+.app .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;overflow:hidden}
+.app .ic svg{width:24px;height:24px;display:block}
+.app .ic.gpay{background:#fff;border:1px solid #ececec}
+.app .ic.phonepe{background:#5f259f}
+.app .ic.paytm{background:#00b9f5}
+.app .ic.bhim{background:#fff;border:1px solid #ececec}
+.app .ic.any{background:#2a1607}
 .app small{display:block;font-size:11px;color:#7a6342;font-weight:600}
 .app.any{grid-column:1/-1;justify-content:center;background:#2a1607;color:var(--gold-hi);border-color:#2a1607;min-height:52px}
-.app.any:hover{background:#1d1410}
+.app.any:hover{background:#1d1410;box-shadow:none}
 .qr-box{display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:center}
 .qr-frame{position:relative;padding:14px;border-radius:20px;background:#fff;border:1.5px solid #e6d5b2;box-shadow:0 10px 30px -18px rgba(42,22,7,.5)}
 .qr-frame canvas{width:216px;height:216px;image-rendering:pixelated;border-radius:6px}
@@ -658,11 +664,11 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
         </div>
         <div id="pnApps" role="tabpanel" aria-labelledby="tApps">
           <div class="apps">
-            <button class="app" data-app="gpay"><i>G</i>GPay</button>
-            <button class="app" data-app="phonepe"><i>Pe</i>PhonePe</button>
-            <button class="app" data-app="paytm"><i>P</i>Paytm</button>
-            <button class="app" data-app="bhim"><i>B</i>BHIM</button>
-            <button class="app any" data-app="any">Pay with any UPI app</button>
+            <button type="button" class="app" data-app="gpay"><span class="ic gpay" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#4285F4" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.5l6.9-6.9C35.9 2.1 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.3l8 6.2C12.5 13.1 17.8 9.5 24 9.5z"/><path fill="#34A853" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.4-4.7 7l7.6 5.9c4.4-4.1 7-10.1 7-17.4z"/><path fill="#FBBC05" d="M10.6 28.5c-.5-1.5-.8-3.1-.8-4.5s.3-3 .8-4.5l-8-6.2C1 16.5 0 20.1 0 24s1 7.5 2.6 10.7l8-6.2z"/><path fill="#EA4335" d="M24 48c6.3 0 11.6-2.1 15.5-5.7l-7.6-5.9c-2.1 1.4-4.8 2.3-7.9 2.3-6.2 0-11.5-3.6-13.4-9.6l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg></span>GPay</button>
+            <button type="button" class="app" data-app="phonepe"><span class="ic phonepe" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#fff" d="M30.2 8.4c-1.3-.6-2.8-.4-3.9.5L14.8 19.1c-.8.7-.9 1.9-.2 2.7l3.2 3.7c.7.8 1.9.9 2.7.2l5.1-4.3v12.1c0 1.1.9 2 2 2h4.4c1.1 0 2-.9 2-2V15c0-2.7-1.6-5.1-3.8-6.6z"/><circle cx="18.2" cy="12.2" r="3.2" fill="#fff"/></svg></span>PhonePe</button>
+            <button type="button" class="app" data-app="paytm"><span class="ic paytm" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#fff" d="M10 14h6.2c4.8 0 7.9 2.5 7.9 6.8 0 4.5-3.3 7.2-8.3 7.2H16v6.5H10V14zm6.1 9.8c2 0 3.2-1.1 3.2-2.9s-1.2-2.8-3.2-2.8H16v5.7h.1zM28.4 14H42v5.1h-7.5v15.4h-6.1V14z"/></svg></span>Paytm</button>
+            <button type="button" class="app" data-app="bhim"><span class="ic bhim" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#F47721" d="M8 8h32v10.7H8z"/><path fill="#fff" d="M8 18.7h32V29.3H8z"/><path fill="#128807" d="M8 29.3h32V40H8z"/><circle cx="24" cy="24" r="5.2" fill="#000088"/><circle cx="24" cy="24" r="2.2" fill="#fff"/></svg></span>BHIM</button>
+            <button type="button" class="app any" data-app="any"><span class="ic any" aria-hidden="true"><svg viewBox="0 0 48 48"><path fill="#e6b85c" d="M24 6c9.9 0 18 8.1 18 18s-8.1 18-18 18S6 33.9 6 24 14.1 6 24 6zm0 6c-6.6 0-12 5.4-12 12s5.4 12 12 12 12-5.4 12-12-5.4-12-12-12zm-1.5 5h3v7.2l5.1 5.1-2.1 2.1-6-6V17z"/></svg></span>Pay with any UPI app</button>
           </div>
         </div>
         <div id="pnQr" role="tabpanel" aria-labelledby="tQr" hidden>
@@ -800,19 +806,17 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     if (!s) parts.push(`am=${Number(amount).toFixed(2)}`, `tn=${enc(note())}`);
     return parts.join('&');
   };
-  const PKG = {gpay: 'com.google.android.apps.nbu.paisa.user', phonepe: 'com.phonepe.app', paytm: 'net.one97.paytm', bhim: 'in.org.npci.upiapp'};
-  const IOS = {gpay: 'gpay://upi/pay?', phonepe: 'phonepe://pay?', paytm: 'paytmmp://pay?', bhim: 'upi://pay?'};
   const here = () => location.href.split('#')[0] + '#pay';
-  const appLink = app => {
+  // App deep links only. Never put S.browser_fallback_url in an intent — Chrome opens the site again.
+  const appLinks = app => {
     const q = upiQuery();
-    if (app === 'any' || (!isAndroid && !isIOS)) {
-      if (isAndroid) return `intent://pay?${q}#Intent;scheme=upi;S.browser_fallback_url=${enc(here())};end`;
-      return 'upi://pay?' + q;
-    }
-    if (isAndroid) return `intent://pay?${q}#Intent;scheme=upi;package=${PKG[app]};S.browser_fallback_url=${enc(here())};end`;
-    return IOS[app] + q;
+    if (app === 'gpay') return ['tez://upi/pay?' + q, 'gpay://upi/pay?' + q, 'upi://pay?' + q];
+    if (app === 'phonepe') return ['phonepe://pay?' + q, 'upi://pay?' + q];
+    if (app === 'paytm') return ['paytmmp://pay?' + q, 'upi://pay?' + q];
+    if (app === 'bhim') return ['bhim://upi/pay?' + q, 'upi://pay?' + q];
+    return ['upi://pay?' + q];
   };
-  const chromeLink = () => `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${enc(here())};end`;
+  const chromeLink = () => `intent://${location.host}${location.pathname}${location.search}#Intent;scheme=https;package=com.android.chrome;end`;
 
   const drawQR = () => {
     const cv = $('#qr'); const ctx = cv.getContext('2d');
@@ -1025,7 +1029,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
     poll = setInterval(check, 15000);
   }
 
-  /* UPI app launch. Never replace this page with upi:// — that is what closed the site. */
+  /* UPI app launch via deep link + hidden iframe so checkout stays open. */
   const saveCheckout = () => {
     try {
       sessionStorage.setItem('rp_checkout', JSON.stringify({
@@ -1035,25 +1039,42 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
       }));
     } catch (e) {}
   };
-  function launchUpi(url) {
+  function launchUpi(app) {
     saveCheckout();
     if (inApp) { $('#inAppBox').hidden = false; setTab('tQr'); toast('Open in Chrome, or scan the QR. UPI buttons close this page inside Instagram.'); return; }
+    const links = appLinks(app);
     launched = true;
-    const a = document.createElement('a');
-    a.href = url;
-    a.rel = 'noopener';
-    // A new tab hands the UPI app off and leaves this checkout where it is.
-    // Replacing this page (location.href) is what closed the site on the second phone.
-    if (isAndroid) a.target = '_blank';
-    a.style.display = 'none';
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => a.remove(), 2500);
-    setTimeout(() => { if (document.visibilityState === 'visible' && launched) { launched = false; toast('App didn\'t open. Use Scan QR or copy the UPI ID.'); setTab('tQr'); } }, 1800);
+    // Hidden iframe opens the installed UPI app without navigating this page away.
+    const frame = document.createElement('iframe');
+    frame.setAttribute('aria-hidden', 'true');
+    frame.style.cssText = 'position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0';
+    frame.src = links[0];
+    document.body.appendChild(frame);
+    // If the iframe scheme is blocked, try the same deep link in this tab.
+    // When the app opens, Android keeps this page in the background. No website fallback.
+    setTimeout(() => {
+      if (document.visibilityState === 'visible' && launched) {
+        try { location.href = links[0]; } catch (e) {}
+      }
+    }, 350);
+    // Second scheme for GPay (gpay://) if tez:// did not take over.
+    if (links[1]) setTimeout(() => {
+      if (document.visibilityState === 'visible' && launched) {
+        try { location.href = links[1]; } catch (e) {}
+      }
+    }, 900);
+    setTimeout(() => { try { frame.remove(); } catch (e) {} }, 2500);
+    setTimeout(() => {
+      if (document.visibilityState === 'visible' && launched) {
+        launched = false;
+        toast('App didn\'t open. Use Scan QR or copy the UPI ID.');
+        setTab('tQr');
+      }
+    }, 2400);
   }
   $$('.app').forEach(b => b.addEventListener('click', () => {
     if (srv.id && srv.token) api(`/api/orders/${srv.id}/attempt`, {method: 'POST', body: JSON.stringify({token: srv.token, app: b.dataset.app})}).catch(() => {});
-    launchUpi(appLink(b.dataset.app));
+    launchUpi(b.dataset.app);
   }));
   $('#openChrome').addEventListener('click', () => { saveCheckout(); location.href = isAndroid ? chromeLink() : here(); });
   document.addEventListener('visibilitychange', () => {
