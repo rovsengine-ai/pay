@@ -150,9 +150,9 @@ main{max-width:1200px;margin:0 auto;padding:20px}
     ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
     $('#filters').innerHTML = Object.entries(ST).map(([k, v]) => `<button class="pill" data-f="${k}" aria-pressed="${k === filter}">${v} ${k === 'all' ? orders.length : orders.filter(o => o.status === k).length}</button>`).join(' ');
     const q = $('#q').value.trim().toLowerCase();
-    const rows = orders.filter(o => (filter === 'all' || o.status === filter) && (!q || [o.shop, o.name, o.phone, o.ref, o.utr, String(o.amount), o.addr].join(' ').toLowerCase().includes(q)));
-    const pays = orders.filter(o => o.claimed_at || o.utr || o.screenshot).sort((a, b) => ((b.status === 'claimed') - (a.status === 'claimed')) || (new Date(b.claimed_at || b.created_at) - new Date(a.claimed_at || a.created_at)));
-    $('#tx tbody').innerHTML = pays.length ? pays.map(o => `<tr data-id="${esc(o.id)}"><td>${when(o.claimed_at || o.created_at)}</td><td>${esc(o.ref)}</td><td>${esc(o.shop)}<br><small>+91 ${esc(o.phone)}</small></td><td><b>${inr(o.amount)}</b></td><td class="utr">${o.utr ? esc(o.utr) : o.screenshot ? 'screenshot' : '—'}</td><td><span class="badge s-${esc(o.status)}">${esc(ST[o.status] || o.status)}</span></td><td>${o.status === 'claimed' ? `<button class="btn ok" data-act="verified">✓ Paid</button> <button class="btn no" data-act="rejected">✗</button>` : ''}</td></tr>`).join('') : `<tr><td colspan="7" class="empty">No payments reported yet.</td></tr>`;
+    const rows = orders.filter(o => (filter === 'all' || o.status === filter) && (!q || [o.shop, o.name, o.phone, o.ref, o.utr, o.rzp_payment_id, String(o.amount), o.addr].join(' ').toLowerCase().includes(q)));
+    const pays = orders.filter(o => o.claimed_at || o.rzp_payment_id || o.utr || o.screenshot).sort((a, b) => ((b.status === 'claimed') - (a.status === 'claimed')) || (new Date(b.claimed_at || b.created_at) - new Date(a.claimed_at || a.created_at)));
+    $('#tx tbody').innerHTML = pays.length ? pays.map(o => `<tr data-id="${esc(o.id)}"><td>${when(o.claimed_at || o.created_at)}</td><td>${esc(o.ref)}</td><td>${esc(o.shop)}<br><small>+91 ${esc(o.phone)}</small></td><td><b>${inr(o.amount)}</b></td><td class="utr">${o.rzp_payment_id ? 'Razorpay ' + esc(o.rzp_payment_id) : o.utr ? esc(o.utr) : o.screenshot ? 'screenshot' : '—'}</td><td><span class="badge s-${esc(o.status)}">${esc(ST[o.status] || o.status)}</span></td><td>${o.status === 'claimed' ? `<button class="btn ok" data-act="verified">✓ Paid</button> <button class="btn no" data-act="rejected">✗</button>` : ''}</td></tr>`).join('') : `<tr><td colspan="7" class="empty">No payments reported yet.</td></tr>`;
     document.title = (orders.filter(o => o.status === 'claimed').length ? `(${orders.filter(o => o.status === 'claimed').length}) ` : '') + 'Rovs admin';
     $('#list').innerHTML = rows.length ? rows.map(card).join('') : `<div class="empty">No orders here yet.</div>`;
   }
@@ -171,7 +171,7 @@ main{max-width:1200px;margin:0 auto;padding:20px}
         <div class="grid">
           <div><span>Owner</span><b>${esc(o.name)}</b></div>
         <div><span>WhatsApp</span><b>+91 ${esc(o.phone)}</b></div>
-        <div><span>UTR / proof</span><b class="utr">${o.utr ? esc(o.utr) : o.screenshot ? 'Screenshot on WhatsApp' : '—'}</b></div>
+        <div><span>UTR / proof</span><b class="utr">${o.rzp_payment_id ? 'Razorpay ' + esc(o.rzp_payment_id) : o.utr ? esc(o.utr) : o.screenshot ? 'Screenshot on WhatsApp' : '—'}</b></div>
         <div><span>Created · Paid claim</span><b>${when(o.created_at)} · ${when(o.claimed_at)}</b></div>
         <div><span>Address</span><b>${esc(o.addr)}${o.geo ? ` · <a href="${esc(o.geo)}" target="_blank" rel="noopener noreferrer">map</a>` : ''}</b></div>
         <div><span>Instagram</span><b>${o.insta ? `<a href="https://instagram.com/${encodeURIComponent(o.insta)}" target="_blank" rel="noopener noreferrer">@${esc(o.insta)}</a>` : '—'}</b></div>
