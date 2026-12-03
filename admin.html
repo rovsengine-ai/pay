@@ -63,6 +63,7 @@ main{max-width:1200px;margin:0 auto;padding:20px}
 .tx td.utr{font-family:ui-monospace,monospace;letter-spacing:.04em}
 .tx .btn{padding:6px 10px;font-size:12px}
 @media (max-width:640px){.tx{min-width:0}.tx thead{display:none}.tx tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px;border-bottom:1px solid rgba(230,184,92,.14)}.tx td{border:0;padding:0;white-space:normal}.tx td:nth-child(4),.tx td:nth-child(6){text-align:right}.tx td:last-child{grid-column:1/-1}}
+.tl{font-size:13px;background:#faf6ee;border-radius:12px;padding:8px 12px}.tl summary{cursor:pointer;font-weight:800;color:#5a4428}.tl ul{list-style:none;margin-top:6px;display:grid;gap:3px}.tl b{font-family:ui-monospace,Consolas,monospace;font-weight:600;color:var(--mut);margin-right:6px}
 </style>
 <script>if(window.top!==window.self){document.documentElement.className='framed';}</script>
 </head>
@@ -101,6 +102,7 @@ main{max-width:1200px;margin:0 auto;padding:20px}
   const $ = s => document.querySelector(s);
   const FL = {live_rates:'Live rates', catalogue:'Catalogue', orders:'Orders & booking', rate_alerts:'Rate alerts', gold_scheme:'Gold scheme', old_gold:'Old gold exchange', repair:'Repair tracking',
     billing:'Billing & GST', khata:'Khata', ai_chat:'AI chat', hindi:'Hindi', video_call:'Video call', custom_order:'Custom designs', offers:'Offers', loyalty:'Loyalty points', certificates:'Hallmark / certificates'};
+  const EV = {order_created:'🧾 Order created', open_app:'📱 Opened app', quick_link:'⚡ Tried quick link', copy_vpa:'📋 Copied UPI ID', copy_amount:'📋 Copied amount', qr_saved:'🖼️ Saved QR', reported_failed:'❌ Said payment failed', reported_paid:'✅ Said paid', whatsapp_sent:'💬 Sent on WhatsApp'};
   const ST = {all:'All', claimed:'Needs check', verified:'Verified', awaiting_payment:'Awaiting', rejected:'Rejected', expired:'Expired'};
   let token = null, orders = [], filter = 'all', timer = null;
   try { token = sessionStorage.getItem('rv_admin'); } catch (e) {}
@@ -143,6 +145,7 @@ main{max-width:1200px;margin:0 auto;padding:20px}
       [ver.length, 'Verified orders'],
       [inr(ver.reduce((s, o) => s + Number(o.amount), 0)), 'Verified revenue'],
       [orders.filter(o => new Date(o.created_at).toDateString() === today).length, 'Orders today'],
+      [orders.filter(o => (o.events || []).some(e => e.type === 'reported_failed')).length, 'Had a failed attempt'],
       [orders.length, 'All checkouts'],
     ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
     $('#filters').innerHTML = Object.entries(ST).map(([k, v]) => `<button class="pill" data-f="${k}" aria-pressed="${k === filter}">${v} ${k === 'all' ? orders.length : orders.filter(o => o.status === k).length}</button>`).join(' ');
@@ -175,6 +178,7 @@ main{max-width:1200px;margin:0 auto;padding:20px}
         <div><span>Method</span><b>${esc(o.method || '—')}${o.verified_at ? ' · verified ' + when(o.verified_at) : ''}</b></div>
       </div>
       <div><div class="match" style="margin-bottom:6px;font-weight:800">FEATURES WANTED</div><div class="chips">${f}</div></div>
+      ${(() => { const ev = [...(o.events || []), ...(o.attempts || []).map(x => ({t: x.at, type: 'open_app', detail: x.app}))].sort((x, y) => x.t < y.t ? -1 : 1); return ev.length ? `<details class="tl"><summary>Payment activity (${ev.length})</summary><ul>${ev.slice().reverse().map(e => `<li><b>${esc(new Date(e.t).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit', second: '2-digit'}))}</b> ${esc(EV[e.type] || e.type)}${e.detail ? ' · ' + esc(e.detail) : ''}</li>`).join('')}</ul></details>` : ''; })()}
       ${o.notes ? `<div class="notes"><b>Customer notes:</b> ${esc(o.notes)}</div>` : ''}
       <div class="acts">
         ${o.status !== 'verified' ? `<button class="btn ok" data-act="verified">✓ Mark paid</button>` : `<button class="btn ghost" data-act="claimed">Undo verify</button>`}
