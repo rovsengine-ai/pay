@@ -1331,7 +1331,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 120px;color:var(--muted);
   $('#rzpPay').addEventListener('click', payRzp);
   $('#meCopyAmt').addEventListener('click', () => copy(String(amount), 'Amount copied'));
   $('#meCopyRef').addEventListener('click', () => copy(order.ref || '', 'Order ref copied'));
-  const syncMe = () => { const m = $('#meRef'); if (m) m.textContent = order.ref || '—'; $('.meAmt').forEach(e => e.textContent = inr(amount)); };
+  const syncMe = () => { const m = $('#meRef'); if (m) m.textContent = order.ref || '—'; $$('.meAmt').forEach(e => e.textContent = inr(amount)); };
   $('#rzpMe').addEventListener('click', () => { syncMe(); meOpened = true; if (step === 3) show(3); if (srv.id && srv.token) api(`/api/orders/${srv.id}/attempt`, {method: 'POST', body: JSON.stringify({token: srv.token, app: 'razorpay.me'})}).catch(() => {}); });
   new MutationObserver(syncMe).observe($('#sRef'), {childList: true, characterData: true, subtree: true}); syncMe();
   let poll = null;
