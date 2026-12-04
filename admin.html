@@ -73,14 +73,14 @@ main{max-width:1200px;margin:0 auto;padding:20px}
     <h1>Rovs Admin</h1>
     <p>Orders, payments and feature requests.</p>
     <label class="f"><span>Phone number</span><input id="lp" type="tel" inputmode="numeric" autocomplete="username" required placeholder="10-digit number"></label>
-    <label class="f"><span>Password</span><input id="lw" type="password" inputmode="numeric" autocomplete="current-password" required></label>
+    <label class="f"><span>PIN</span><input id="lw" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" required></label>
     <button class="btn gold" id="lb">Log in</button>
     <div class="err" id="le" role="alert"></div>
   </form>
 </section>
 
 <div id="app" hidden>
-  <header><h1>Orders <small id="sub"></small></h1><button class="btn hb" id="exp">Export CSV</button><button class="btn hb" id="rf">Refresh</button><button class="btn hb" id="lo">Log out</button></header>
+  <header><h1>Orders <small id="sub"></small></h1><button class="btn hb" id="exp">Export CSV</button><button class="btn hb" id="rf">Refresh</button><span id="who" style="font-size:13px;opacity:.85;align-self:center"></span><button class="btn hb" id="lo">Log out</button></header>
   <main>
     <div class="stats" id="stats"></div>
     <div class="bar">
@@ -119,13 +119,14 @@ main{max-width:1200px;margin:0 auto;padding:20px}
     if (!r.ok) throw new Error(d.error || 'Request failed');
     return d;
   }
+  setInterval(() => { const w = document.getElementById('who'); let n = ''; try { n = sessionStorage.getItem('rv_admin_name') || ''; } catch (e) {} if (w) w.textContent = n ? '👤 ' + n : ''; }, 1000);
   function logout() { token = null; try { sessionStorage.removeItem('rv_admin'); } catch (e) {} clearInterval(timer); $('#app').hidden = true; $('#login').hidden = false; }
 
   $('#lf').addEventListener('submit', async e => {
     e.preventDefault(); $('#le').textContent = ''; $('#lb').disabled = true; $('#lb').textContent = 'Checking… (server may take ~40s to wake)';
     try {
       const d = await call('/api/admin/login', {method: 'POST', body: JSON.stringify({phone: $('#lp').value, password: $('#lw').value})});
-      token = d.token; try { sessionStorage.setItem('rv_admin', token); } catch (e) {}
+      token = d.token; try { sessionStorage.setItem('rv_admin', token); sessionStorage.setItem('rv_admin_name', d.name || ''); } catch (e) {}
       $('#lw').value = ''; start();
     } catch (err) { $('#le').textContent = err.message === 'Failed to fetch' ? 'Cannot reach the server. Try again in a minute.' : err.message; }
     finally { $('#lb').disabled = false; $('#lb').textContent = 'Log in'; }
