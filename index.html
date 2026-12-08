@@ -92,7 +92,7 @@ input,textarea{font:inherit;color:inherit}
 .btn-wa:hover{background:#116b33}
 .btn[disabled]{opacity:.45;pointer-events:none}
 .btn-pulse{animation:btnpulse 2.2s ease-in-out infinite}
-@keyframes btnpulse{0%,100%{box-shadow:0 10px 30px -8px rgba(201,206,214,.55)}50%{box-shadow:0 16px 48px -4px rgba(201,206,214,.95)}}
+@keyframes btnpulse{0%,100%{box-shadow:0 10px 30px -8px rgba(212,175,106,.5)}50%{box-shadow:0 16px 48px -4px rgba(212,175,106,.85)}}
 .shine{position:relative;overflow:hidden}
 .shine::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.6s ease-in-out infinite}
 @keyframes shine{0%,60%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
@@ -518,6 +518,32 @@ h1,h2,h3{color:#eef0f3}
 .co-body h2,.co-body h3,.co-body h4{color:#1a1d23!important}
 /* buy buttons: silver with a gold border (outline, so size and the pulse stay the same) */
 .btn-gold{outline:1.5px solid #d4af6a;outline-offset:-1.5px}
+/* top band: slimmer, bright silver-champagne shine, dark text */
+.ubanner{background:linear-gradient(90deg,#e9ecf0 0%,#ffffff 30%,#dfe3e8 60%,#ecdcb4 100%)!important;color:#0d0f12!important;font-size:11.5px!important;font-weight:700!important;padding:5px 12px!important;gap:8px!important}
+.ubanner b{background:#0d0f12!important;color:#ffffff!important;padding:1px 7px!important}
+.ubanner .dot{background:#b8892f!important;width:6px!important;height:6px!important}
+/* quiet the badges so the buy buttons own the attention */
+.offer-pill b,.greed i,.plan .badge{background:#1d2128!important;color:#c9ced6!important;box-shadow:inset 0 0 0 1px rgba(201,206,214,.35)!important}
+.greed,.plan .slots{background:rgba(255,255,255,.04)!important;border-color:rgba(201,206,214,.22)!important;color:#a8afb9!important}
+.btn-ghost{background:transparent!important;border:1px solid rgba(201,206,214,.25)!important;color:#a8afb9!important}
+/* buy buttons: the one bright thing on the page */
+.btn-gold{outline:2px solid #d4af6a!important;outline-offset:-2px!important;box-shadow:0 12px 34px -10px rgba(212,175,106,.55),0 0 0 4px rgba(212,175,106,.12)}
+/* fancy buy buttons: brushed silver, gold gradient ring, light sweep, engraved text */
+.btn-gold{position:relative;overflow:hidden;isolation:isolate;outline:0!important;
+  background:linear-gradient(180deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 46%,rgba(0,0,0,.08) 54%,rgba(255,255,255,.18) 100%),
+             linear-gradient(110deg,#f4f6f8 0%,#d3d8de 22%,#ffffff 42%,#b9bfc8 64%,#eef0f3 82%,#c9ced6 100%)!important;
+  color:#0d0f12!important;text-shadow:0 1px 0 rgba(255,255,255,.85);
+  box-shadow:0 14px 36px -12px rgba(212,175,106,.6),0 0 0 4px rgba(212,175,106,.10),inset 0 1px 0 #fff,inset 0 -2px 6px rgba(0,0,0,.12)}
+.btn-gold::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:2;
+  background:linear-gradient(135deg,#fff1c9 0%,#d4af6a 30%,#9c7330 55%,#f3d58a 78%,#b8892f 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.btn-gold:not(.shine)::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-120%);animation:shine 3.6s ease-in-out infinite}
+.btn-gold.shine::after{background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%)!important}
+.btn-gold > *{position:relative;z-index:3}
+@media (hover:hover){.btn-gold:hover{transform:translateY(-2px);box-shadow:0 20px 44px -12px rgba(212,175,106,.8),0 0 0 5px rgba(212,175,106,.16),inset 0 1px 0 #fff,inset 0 -2px 6px rgba(0,0,0,.12)!important}}
+.btn-gold:active{transform:translateY(0) scale(.98)}
+@media (prefers-reduced-motion:reduce){.btn-gold::after{animation:none!important;display:none}}
 </style>
 </head>
 <body>
