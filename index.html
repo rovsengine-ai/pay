@@ -871,7 +871,7 @@ h1,h2,h3{color:#eef0f3}
           </ol>
           <div class="me-copy"><button type="button" class="mini" id="meCopyAmt">Copy amount</button><button type="button" class="mini" id="meCopyRef">Copy order ref</button></div>
           <div id="rzpDirect" hidden>
-          <button type="button" class="rzp-btn rzp-big" id="rzpPay"><span class="me-top">🔒 Instant secure checkout · Razorpay</span><span class="me-amt">₹8,000</span><span class="me-go">Pay now <i aria-hidden="true">→</i></span><span class="me-ways">Confirmed instantly · no screenshot needed</span></button>
+          <button type="button" class="rzp-btn rzp-big" id="rzpPay"><span class="me-top">🔒 Instant secure checkout · Razorpay</span><span class="me-amt meAmt">₹8,000</span><span class="me-go">Pay now <i aria-hidden="true">→</i></span><span class="me-ways">Confirmed instantly · no screenshot needed</span></button>
           <small>Secure checkout by Razorpay · confirmed instantly, no UTR needed</small>
           <div class="rzp-ways"><span>GPay</span><span>PhonePe</span><span>Paytm</span><span>Any UPI</span><span>Debit / Credit card</span><span>Netbanking</span><span>Wallets</span></div>
           </div>
@@ -1058,7 +1058,7 @@ h1,h2,h3{color:#eef0f3}
 
   /* ===== checkout ===== */
   const co = $('#co'), st = [null, $('#st1'), $('#stF'), $('#st2'), $('#st3')], bNext = $('#bNext'), bBack = $('#bBack');
-  let MIN = 5000, testKey; // smallest "Other" amount; the private test link lowers it to ₹1
+  const MIN = 5000; // smallest "Other" amount
   let step = 1, amount = PRICE, amtMode = 'full', lastFocus = null, launched = false;
   const order = { ref: store.get('rp_ref') || ('RP' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase()) };
   store.set('rp_ref', order.ref);
@@ -1149,7 +1149,7 @@ h1,h2,h3{color:#eef0f3}
   const refresh = () => {
     if (step === 1) amount = curAmount();
     const a = inr(amount), n = note();
-    $('#sAmt').textContent = a; $('#pAmt').textContent = a; $('#idAmt').textContent = a;
+    $('#sAmt').textContent = a; $('#pAmt').textContent = a; $('#idAmt').textContent = a; $$('.meAmt').forEach(e => e.textContent = a);
     $('#idNote').textContent = n; if (step === 3) renderLinks();
     const ba = $('#bestAmt'), bn = $('#bestNote'); if (ba) ba.textContent = a; if (bn) bn.textContent = n;
     $('#sShop').textContent = $('#iShop').value.trim() || '—';
@@ -1323,12 +1323,14 @@ h1,h2,h3{color:#eef0f3}
   syncFeatCount();
 
   async function createOrder() {
-    if (srv.id && srv.token) { show(3); startTimer(); drawQR(); return true; }
+    // Reuse the open order only while its amount is unchanged, so the charge always equals the amount shown
+    if (srv.id && srv.token && (rzpPid || srv.amount === amount)) { amount = srv.amount; show(3); startTimer(); drawQR(); return true; }
+    Object.assign(srv, {id: null, token: null, expiresAt: null});
     bNext.classList.add('busy'); bNext.innerHTML = 'Creating secure order…';
     try {
       const d = await api('/api/orders', {method: 'POST', body: JSON.stringify({shop: $('#iShop').value, name: $('#iName').value, phone: $('#iPhone').value, addr: $('#iAddr').value,
-        insta: $('#iInsta').value, geo, features: feats(), notes: $('#iNotes').value, amount: amtMode === 'other' ? amount : undefined, testKey})});
-      Object.assign(srv, {id: d.id, token: d.token, expiresAt: d.expiresAt});
+        insta: $('#iInsta').value, geo, features: feats(), notes: $('#iNotes').value, amount: amtMode === 'other' ? amount : undefined})});
+      Object.assign(srv, {id: d.id, token: d.token, expiresAt: d.expiresAt, amount: d.amount});
       order.ref = d.ref; amount = d.amount; $('#sRef').textContent = d.ref; $('#dRef').textContent = d.ref; store.set('rp_ref', d.ref);
       $('#exactNote').hidden = false; show(3); startTimer(); drawQR();
       return true;
@@ -1533,13 +1535,6 @@ h1,h2,h3{color:#eef0f3}
   });
 
   if (window.visualViewport) { const vv = visualViewport, fit = () => co.style.setProperty('--vvh', vv.height + 'px'); vv.addEventListener('resize', fit); fit(); }
-  /* Private test link (?t=key): opens checkout at ₹1. Only the key's hash is kept here because this repo is public. */
-  const tKey = new URLSearchParams(location.search).get('t');
-  if (tKey && window.crypto && crypto.subtle) crypto.subtle.digest('SHA-256', new TextEncoder().encode(tKey)).then(d => {
-    if ([...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('') !== '5cdb83699feb0e0f33c36baf18b1938fca7ca1b2cbc659155fc0b580d816c630') return;
-    MIN = 1; testKey = tKey; if (location.hash) return;
-    openCo(); $('.amt-opt[data-amt="other"]').click(); $('#iAmt').value = '1'; refresh();
-  }).catch(() => {});
   if (location.hash === '#buy' || location.hash === '#pay') setTimeout(async () => {
     try {
       const raw = sessionStorage.getItem('rp_checkout');
@@ -1552,7 +1547,7 @@ h1,h2,h3{color:#eef0f3}
         const expired = s.expiresAt && new Date(s.expiresAt).getTime() <= Date.now();
         openCo();
         if (s.id && s.token && !expired) {
-          Object.assign(srv, {id: s.id, token: s.token, expiresAt: s.expiresAt});
+          Object.assign(srv, {id: s.id, token: s.token, expiresAt: s.expiresAt, amount});
           show(3); startTimer(); drawQR();
         } else if (s.id) {
           // Stale/expired order from a previous UPI jump — mint a fresh one
