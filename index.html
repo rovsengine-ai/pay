@@ -1534,6 +1534,12 @@ h1,h2,h3{color:#eef0f3}
   });
 
   if (window.visualViewport) { const vv = visualViewport, fit = () => co.style.setProperty('--vvh', vv.height + 'px'); vv.addEventListener('resize', fit); fit(); }
+  /* Private test link (?t=key): opens checkout at ₹1. Only the key's hash is kept here because this repo is public. */
+  const tKey = new URLSearchParams(location.search).get('t');
+  if (tKey && !location.hash && window.crypto && crypto.subtle) crypto.subtle.digest('SHA-256', new TextEncoder().encode(tKey)).then(d => {
+    if ([...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('') !== '5cdb83699feb0e0f33c36baf18b1938fca7ca1b2cbc659155fc0b580d816c630') return;
+    openCo(); $('.amt-opts').hidden = false; $('.amt-opt[data-amt="other"]').click(); $('#iAmt').value = '1'; refresh();
+  }).catch(() => {});
   if (location.hash === '#buy' || location.hash === '#pay') setTimeout(async () => {
     try {
       const raw = sessionStorage.getItem('rp_checkout');
