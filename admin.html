@@ -101,7 +101,7 @@ main{max-width:1200px;margin:0 auto;padding:20px}
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8790' : 'https://rovs-pay-api.onrender.com';
   const $ = s => document.querySelector(s);
   const FL = {live_rates:'Live rates', catalogue:'Catalogue', orders:'Orders & booking', rate_alerts:'Rate alerts', gold_scheme:'Gold scheme', old_gold:'Old gold exchange', repair:'Repair tracking',
-    billing:'Billing & GST', khata:'Khata', ai_chat:'AI chat', hindi:'Hindi', video_call:'Video call', custom_order:'Custom designs', offers:'Offers', loyalty:'Loyalty points', certificates:'Hallmark / certificates'};
+    billing:'Billing & GST', khata:'Khata', ai_chat:'AI chat', hindi:'Hindi', video_call:'Video call', custom_order:'Custom designs', offers:'Offers', loyalty:'Loyalty points', certificates:'Hallmark / certificates', booking:'Booking', payments:'Online payments', delivery:'Delivery tracking', alerts:'Notifications', staff:'Staff accounts', login:'Customer login', records:'Records and reports', chat:'AI chat', admin:'Admin panel', lang:'Hindi or regional language'};
   const EV = {order_created:'🧾 Order created', open_app:'📱 Opened app', quick_link:'⚡ Tried quick link', copy_vpa:'📋 Copied UPI ID', copy_amount:'📋 Copied amount', qr_saved:'🖼️ Saved QR', reported_failed:'❌ Said payment failed', reported_paid:'✅ Said paid', whatsapp_sent:'💬 Sent on WhatsApp'};
   const ST = {all:'All', claimed:'Needs check', verified:'Verified', awaiting_payment:'Awaiting', rejected:'Rejected', expired:'Expired'};
   let token = null, orders = [], filter = 'all', timer = null;
@@ -164,7 +164,7 @@ main{max-width:1200px;margin:0 auto;padding:20px}
   }
   function card(o) {
     const f = (o.features || []).map(k => `<span class="chip">${esc(FL[k] || k)}</span>`).join('') || '<span class="match">No features selected</span>';
-    const wa = `https://wa.me/91${encodeURIComponent(o.phone)}?text=${encodeURIComponent(`Namaste ${o.name} ji, Rovs Productions here about your Jewellery App order ${o.ref}.`)}`;
+    const wa = `https://wa.me/91${encodeURIComponent(o.phone)}?text=${encodeURIComponent(`Namaste ${o.name} ji, Rovs Productions here about your app order ${o.ref}.`)}`;
     return `<article class="card" data-id="${esc(o.id)}">
       <div class="top"><div class="shop">${esc(o.shop)} <span class="match">· ${esc(o.ref)}</span></div><span class="badge s-${esc(o.status)}">${esc(ST[o.status] || o.status)}</span>
         <div class="amt">${inr(o.amount)}<small>${Number(o.base_amount) !== Number(o.amount) ? 'exact amount to match' : ''}</small></div></div>
