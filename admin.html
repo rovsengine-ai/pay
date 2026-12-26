@@ -2,217 +2,339 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://rovs-pay-api.onrender.com http://127.0.0.1:8790; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://rovs-pay-api.onrender.com http://127.0.0.1:8790; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Rovs Admin · Orders</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#FBF5EA">
+<title>Rovs admin</title>
 <style>
-:root{--ink:#2a1607;--mut:#7a6342;--gold:#a8772b;--bg:#fbf6ec;--card:#fff;--line:#eadbbd;--ok:#1d6b3e;--okb:#eaf7ef;--warn:#8a5a00;--warnb:#fff4dc;--bad:#a33;--badb:#fff1ef}
+@font-face{font-family:Geist;font-weight:400 600;font-display:swap;src:url(fonts/geist-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0}
+@font-face{font-family:Geist;font-weight:400 600;font-display:swap;src:url(fonts/geist-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+:root{--bg:#FBF5EA;--card:#fff;--ink:#2B1512;--mut:#6F5A50;--line:#E8DBC6;--soft:#F5ECDC;--red:#5E161C;--ok:#1D6B3E;--okb:#E6F4EB;--warn:#7E4E00;--warnb:#FFF0CF;--bad:#A32A22;--badb:#FDEBE8;--wa:#0F7A40}
 *{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 html.framed body{display:none}
 [hidden]{display:none!important}
-body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
-button{font:inherit;cursor:pointer}
-.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0,#2a1a0c,#0f0a06 70%)}
-.lcard{width:100%;max-width:380px;background:#fffaf0;border-radius:24px;padding:30px 26px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.lcard h1{font:700 28px 'Playfair Display',serif;margin-bottom:4px}.lcard p{color:var(--mut);font-size:14px;margin-bottom:20px}
-.f{display:block;margin-bottom:14px}.f span{display:block;font-size:12px;font-weight:800;letter-spacing:.05em;color:#5a4428;margin-bottom:6px}
-.f input,.note-in{width:100%;padding:13px 14px;border-radius:12px;border:1.5px solid var(--line);font:inherit;font-size:16px;background:#fff;color:var(--ink)}
-.f input:focus,.note-in:focus{outline:2px solid #e6b85c;border-color:var(--gold)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:12px;border:0;font-weight:800;font-size:14px}
-.gold{background:linear-gradient(180deg,#f2cf78,#c9971f);color:#1a1205;width:100%;padding:14px}
-.err{color:var(--bad);font-size:13.5px;min-height:20px;margin-top:8px}
-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:14px 20px;background:#1a110a;color:#f3ead6}
-header h1{font:700 20px 'Playfair Display',serif;flex:1}header small{color:#c9a45a;font-size:12px}
-.hb{background:rgba(255,255,255,.08);color:#f3ead6;border:1px solid rgba(255,255,255,.15);padding:9px 14px}
-main{max-width:1200px;margin:0 auto;padding:20px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.stat b{display:block;font:800 26px Manrope}.stat span{font-size:12.5px;color:var(--mut);font-weight:700}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
-.bar input{flex:1 1 240px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);font:inherit;background:#fff}
-.pill{padding:9px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;color:var(--ink)}
-.pill[aria-pressed=true]{background:var(--ink);color:#f3ead6;border-color:var(--ink)}
-.list{display:grid;gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:grid;gap:10px}
-.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.shop{font-weight:800;font-size:17px;flex:1;min-width:160px}
-.amt{font:800 20px Manrope}.amt small{display:block;font-size:11px;color:var(--mut);font-weight:700;text-align:right}
-.badge{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
-.s-awaiting_payment{background:#f1ede4;color:#6b5c45}.s-claimed{background:var(--warnb);color:var(--warn)}.s-verified{background:var(--okb);color:var(--ok)}
-.s-rejected{background:var(--badb);color:var(--bad)}.s-expired,.s-cancelled{background:#eee;color:#888}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;font-size:13.5px}
-.grid div span{display:block;font-size:11px;font-weight:800;color:var(--mut);letter-spacing:.05em;text-transform:uppercase}
-.grid div b{font-weight:700;word-break:break-word}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;background:#fdf1d6;color:#6b4a12;border:1px solid #f0d89c}
-.notes{font-size:13.5px;background:#faf6ee;border-radius:12px;padding:10px 12px;color:#4a3820}
-.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.ok{background:#1d6b3e;color:#fff}.no{background:#fff;color:var(--bad);border:1.5px solid #f0b8ae}.wa{background:#25D366;color:#fff}.ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
-.note-in{flex:1 1 220px;font-size:14px;padding:10px 12px}
-.utr{font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
-.empty{text-align:center;color:var(--mut);padding:50px 0}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1a110a;color:#f3ead6;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;font-weight:700;z-index:20}.toast.show{opacity:1;transform:translateX(-50%)}
-.match{font-size:12.5px;color:var(--mut)}
-.txh{font-size:16px;margin:22px 0 10px}.txh small{display:block;font-size:12px;font-weight:600;opacity:.65;margin-top:2px}
-.txw{overflow-x:auto;border-radius:14px;border:1px solid rgba(230,184,92,.25)}
-.tx{width:100%;border-collapse:collapse;font-size:13px;min-width:620px}
-.tx th,.tx td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(230,184,92,.14);white-space:nowrap}
-.tx th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
-.tx td.utr{font-family:ui-monospace,monospace;letter-spacing:.04em}
-.tx .btn{padding:6px 10px;font-size:12px}
-@media (max-width:640px){.tx{min-width:0}.tx thead{display:none}.tx tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:12px;border-bottom:1px solid rgba(230,184,92,.14)}.tx td{border:0;padding:0;white-space:normal}.tx td:nth-child(4),.tx td:nth-child(6){text-align:right}.tx td:last-child{grid-column:1/-1}}
-.tl{font-size:13px;background:#faf6ee;border-radius:12px;padding:8px 12px}.tl summary{cursor:pointer;font-weight:800;color:#5a4428}.tl ul{list-style:none;margin-top:6px;display:grid;gap:3px}.tl b{font-family:ui-monospace,Consolas,monospace;font-weight:600;color:var(--mut);margin-right:6px}
+body{font:400 16px/1.45 Geist,system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100dvh}
+button,input,textarea{font:inherit;color:inherit}
+button,a.btn{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+a{color:var(--red)}
+h1,h2,h3{font-weight:600;line-height:1.2}
+:focus-visible{outline:3px solid #C79A52;outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;text-align:center}
+.btn:active{background:var(--soft)}
+.btn:disabled{opacity:.55;cursor:default}
+.main{background:var(--red);border-color:var(--red);color:#fff}.main:active{background:#45100F}
+.wa{background:var(--wa);border-color:var(--wa);color:#fff}.wa:active{background:#0B5E31}
+.danger{color:var(--bad)}
+.text{border:0;background:none;color:var(--red);padding:10px 8px}
+
+.login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.login form{width:100%;max-width:360px}
+.login h1{font-size:30px}.login p{color:var(--mut);margin:6px 0 24px}
+.f{display:block;margin-bottom:16px}.f span{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+input[type=tel],input[type=password],input[type=search],textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:12px;border:1px solid #BFA98A;background:#fff;font-size:16px}
+.keep{display:flex;gap:10px;align-items:center;min-height:44px;margin-bottom:12px}.keep input{width:22px;height:22px;accent-color:var(--red)}
+.login .btn{width:100%;min-height:52px;font-size:16px}
+.err{color:var(--bad);min-height:24px;margin-top:10px}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.in{max-width:820px;margin:0 auto;padding:0 16px}
+.bar .in{display:flex;align-items:center;gap:8px;min-height:60px}
+.bar h1{font-size:20px;flex:1}
+#fresh{color:var(--mut);font-size:14px}
+nav{display:flex;gap:4px}
+nav button{border:0;background:none;min-height:44px;padding:8px 14px;border-radius:10px;font-weight:600;color:var(--mut)}
+nav button[aria-current=page]{background:var(--red);color:#fff}
+main.in{padding-top:20px;padding-bottom:60px}
+.off{background:var(--badb);color:var(--bad);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-weight:600}
+.sec{margin-bottom:32px}
+.sec h2{font-size:19px}.sec h2 b{color:var(--mut);font-weight:400}
+.sec>p{color:var(--mut);font-size:15px;margin:2px 0 12px}
+.list{display:grid;gap:10px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.open{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;border:0;background:none;text-align:left}
+.open strong{font-size:17px;font-weight:600;overflow-wrap:anywhere}.open .amt{font-weight:600;font-size:17px}
+.open span{color:var(--mut);font-size:15px}.open .st,.open .amt{text-align:right;font-weight:600}
+.st.verified,.st.building{color:var(--ok)}.st.claimed{color:var(--warn)}.st.rejected{color:var(--bad)}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.acts .btn{flex:1 1 130px}
+.proof{background:var(--warnb);color:var(--warn);border-radius:10px;padding:10px 12px;margin-top:10px;font-size:15px}.proof b{font-size:17px;letter-spacing:.03em}
+.empty{border:1px dashed #CDB997;border-radius:16px;padding:28px 18px;text-align:center;color:var(--mut)}.empty b{display:block;color:var(--ink);font-weight:600;font-size:18px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px -16px 14px;padding:3px 16px;scrollbar-width:none}
+.chips button{flex:none;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:15px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sum{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px}
+.sum span{display:block;color:var(--mut);font-size:15px}.sum b{font-size:clamp(24px,7vw,34px);font-weight:600}
+table{width:100%;border-collapse:separate;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:16px;border-spacing:0}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}th{color:var(--mut);font-weight:400;font-size:15px}tr:last-child td{border:0}
+th:last-child,td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.foot{display:flex;gap:8px;flex-wrap:wrap}
+
+dialog{border:0;color:var(--ink);background:var(--bg);width:100%;max-width:100%;height:100dvh;max-height:none;margin:0;overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:rgba(43,21,18,.45)}
+@media (min-width:760px){dialog{width:480px;margin-left:auto}}
+.dh{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line);z-index:2;color:var(--mut)}
+.db{padding:18px 16px calc(40px + env(safe-area-inset-bottom))}
+.db h2{font-size:25px;overflow-wrap:anywhere}.db .sub{color:var(--mut);margin-top:4px}
+.big{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:14px 0 4px}.big b{font-size:27px;font-weight:600}
+.db h3{font-size:16px;margin:26px 0 8px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.steps button{min-height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:600;font-size:15px}
+.steps button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+dl{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+dl div{padding:11px 0;border-bottom:1px solid var(--line)}dl div:last-child{border:0}
+dt{color:var(--mut);font-size:14px}dd{overflow-wrap:anywhere;white-space:pre-line}
+textarea{min-height:92px;resize:vertical;display:block}
+.saved{color:var(--mut);font-size:14px;min-height:22px;margin-top:4px}
+details{margin-top:22px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details ul{list-style:none;color:var(--mut);font-size:15px;display:grid;gap:6px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(20px + env(safe-area-inset-bottom));margin:0 auto;max-width:440px;width:auto;border:0;background:var(--ink);color:#fff;padding:8px 8px 8px 18px;border-radius:14px;min-height:54px;align-items:center;justify-content:space-between;gap:10px;inset-block-start:auto}
+.toast:popover-open{display:flex}
+.toast button{border:0;background:rgba(255,255,255,.16);color:#fff;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px}
+@media (max-width:560px){#fresh{display:none}.bar .in{flex-wrap:wrap;padding-bottom:8px}.bar h1{min-height:44px;display:flex;align-items:center}nav{order:3;width:100%}nav button{flex:1;padding:8px 6px}}
+@media (hover:hover) and (pointer:fine){.btn:not(.main):not(.wa):hover,.chips button:not([aria-pressed=true]):hover,.steps button:not([aria-pressed=true]):hover{background:var(--soft)}.main:hover{background:#45100F}.wa:hover{background:#0B5E31}.open:hover strong{text-decoration:underline}}
 </style>
 <script>if(window.top!==window.self){document.documentElement.className='framed';}</script>
 </head>
 <body>
 <section class="login" id="login">
-  <form class="lcard" id="lf" autocomplete="on">
-    <h1>Rovs Admin</h1>
-    <p>Orders, payments and feature requests.</p>
-    <label class="f"><span>Phone number</span><input id="lp" type="tel" inputmode="numeric" autocomplete="username" required placeholder="10-digit number"></label>
+  <form id="lf" autocomplete="on">
+    <h1>Rovs admin</h1>
+    <p>Orders and payments</p>
+    <label class="f"><span>Phone number</span><input id="lp" type="tel" inputmode="numeric" autocomplete="username" required></label>
     <label class="f"><span>PIN</span><input id="lw" type="password" inputmode="numeric" maxlength="12" autocomplete="current-password" required></label>
-    <button class="btn gold" id="lb">Log in</button>
+    <label class="keep"><input type="checkbox" id="lk"> Stay logged in on this device for 12 hours</label>
+    <button class="btn main" id="lb">Log in</button>
     <div class="err" id="le" role="alert"></div>
   </form>
 </section>
 
 <div id="app" hidden>
-  <header><h1>Orders <small id="sub"></small></h1><button class="btn hb" id="exp">Export CSV</button><button class="btn hb" id="rf">Refresh</button><span id="who" style="font-size:13px;opacity:.85;align-self:center"></span><button class="btn hb" id="lo">Log out</button></header>
-  <main>
-    <div class="stats" id="stats"></div>
-    <div class="bar">
-      <input id="q" type="search" placeholder="Search shop, name, phone, ref, UTR, amount…">
-      <span id="filters"></span>
-    </div>
-    <h2 class="txh">Transactions <small>every payment a customer reported · check the UTR in your HDFC / UPI app, then tap ✓</small></h2>
-    <div class="txw"><table class="tx" id="tx"><thead><tr><th>Date</th><th>Ref</th><th>Shop</th><th>Amount</th><th>UTR</th><th>Status</th><th></th></tr></thead><tbody></tbody></table></div>
-    <h2 class="txh">All orders</h2>
-    <div class="list" id="list"></div>
+  <div class="bar"><div class="in">
+    <h1>Rovs admin</h1>
+    <span id="fresh"></span>
+    <nav aria-label="Pages"><button data-tab="todo">To do</button><button data-tab="all">All orders</button><button data-tab="money">Money</button></nav>
+    <button class="btn text" id="lo">Log out</button>
+  </div></div>
+  <main class="in">
+    <div class="off" id="off" role="alert" hidden></div>
+    <div id="find" hidden><input id="q" type="search" placeholder="Shop, name, phone or order number" aria-label="Search orders"><div class="chips" id="chips"></div></div>
+    <div id="view"></div>
   </main>
 </div>
-<div class="toast" id="toast" role="status"></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div class="toast" id="toast" popover="manual" role="status"><span></span><button hidden>Undo</button></div>
 
 <script>
 (() => {
   'use strict';
   const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 'http://127.0.0.1:8790' : 'https://rovs-pay-api.onrender.com';
   const $ = s => document.querySelector(s);
-  const FL = {live_rates:'Live rates', catalogue:'Catalogue', orders:'Orders & booking', rate_alerts:'Rate alerts', gold_scheme:'Gold scheme', old_gold:'Old gold exchange', repair:'Repair tracking',
-    billing:'Billing & GST', khata:'Khata', ai_chat:'AI chat', hindi:'Hindi', video_call:'Video call', custom_order:'Custom designs', offers:'Offers', loyalty:'Loyalty points', certificates:'Hallmark / certificates', booking:'Booking', payments:'Online payments', delivery:'Delivery tracking', alerts:'Notifications', staff:'Staff accounts', login:'Customer login', records:'Records and reports', chat:'AI chat', admin:'Admin panel', lang:'Hindi or regional language'};
-  const EV = {order_created:'🧾 Order created', open_app:'📱 Opened app', quick_link:'⚡ Tried quick link', copy_vpa:'📋 Copied UPI ID', copy_amount:'📋 Copied amount', qr_saved:'🖼️ Saved QR', reported_failed:'❌ Said payment failed', reported_paid:'✅ Said paid', whatsapp_sent:'💬 Sent on WhatsApp'};
-  const ST = {all:'All', claimed:'Needs check', verified:'Verified', awaiting_payment:'Awaiting', rejected:'Rejected', expired:'Expired'};
-  let token = null, orders = [], filter = 'all', timer = null;
-  try { token = sessionStorage.getItem('rv_admin'); } catch (e) {}
-  let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('show'), 2200); };
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const inr = n => '₹' + Number(n).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-  const when = d => d ? new Date(d).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : '—';
+  const FL = {live_rates:'Live rates', catalogue:'Catalogue', orders:'Orders and booking', rate_alerts:'Rate alerts', gold_scheme:'Gold scheme', old_gold:'Old gold exchange', repair:'Repair tracking',
+    billing:'Billing and GST', khata:'Khata', ai_chat:'AI chat', hindi:'Hindi', video_call:'Video call', custom_order:'Custom designs', offers:'Offers', loyalty:'Loyalty points', certificates:'Hallmark certificates', booking:'Booking', payments:'Online payments', delivery:'Delivery tracking', alerts:'Notifications', staff:'Staff accounts', login:'Customer login', records:'Records and reports', chat:'AI chat', admin:'Admin panel', lang:'Hindi or regional language'};
+  const EV = {order_created:'Order created', open_app:'Opened payment app', quick_link:'Tried quick link', copy_vpa:'Copied UPI ID', copy_amount:'Copied amount', qr_saved:'Saved QR', reported_failed:'Said the payment failed', reported_paid:'Said they paid', whatsapp_sent:'Sent on WhatsApp'};
+  const toastEl = $('#toast');
+  const DAY = 864e5, FOLLOW_DAYS = 14;
+  const box = {get(k) { try { return sessionStorage.getItem(k) || localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v, keep) { try { (keep ? localStorage : sessionStorage).setItem(k, v); } catch (e) {} },
+    del(k) { try { sessionStorage.removeItem(k); localStorage.removeItem(k); } catch (e) {} }};
+  let token = box.get('rv_admin'), orders = [], hasStage = false, tab = 'todo', filter = 'all', timer = null, openId = null, last = 0, seen = '';
 
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const inr = n => '₹' + Number(n).toLocaleString('en-IN', {maximumFractionDigits: 2});
+  const when = d => d ? new Date(d).toLocaleString('en-IN', {day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit'}) : '';
+  const ago = d => { const m = Math.max(0, Math.round((Date.now() - new Date(d)) / 6e4)); if (m < 1) return 'just now'; if (m < 60) return m + ' min ago'; const h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? ' hour ago' : ' hours ago'); const x = Math.round(h / 24); return x < 15 ? x + (x === 1 ? ' day ago' : ' days ago') : new Date(d).toLocaleDateString('en-IN', {day: 'numeric', month: 'short', year: 'numeric'}); };
+
+  // The server adds "[verified by NAME]" to the private note. Keep those out of the note box and show them under History.
+  const TAG = /\s*\[(verified|rejected|claimed|awaiting_payment) by [^\]]*\]/g;
+  const noteText = o => (o.admin_note || '').replace(TAG, '').trim();
+  const noteTags = o => (o.admin_note || '').match(TAG) || [];
+  const kind = o => (/^App for: ([^.]+)\./.exec(o.notes || '') || [])[1] || 'Jewellery';
+  const asked = o => (o.notes || '').replace(/^App for: [^.]+\.\s*/, '').trim();
+  const paid = o => o.status === 'verified';
+  const paidAt = o => o.verified_at || o.claimed_at || o.created_at;
+  const state = o => paid(o) ? ({building: 'Building', delivered: 'Delivered', closed: 'Closed'}[o.stage] || (hasStage ? 'Paid, not started' : 'Paid'))
+    : o.stage === 'closed' ? 'Not interested' : {claimed: 'Check payment', awaiting_payment: 'Paying now', rejected: 'Money not received'}[o.status] || 'Did not pay';
+  const css = o => paid(o) ? 'verified' : o.status;
+
+  function groups() {
+    const buyers = new Set(orders.filter(o => paid(o) || o.status === 'claimed').map(o => o.phone)), done = new Set(), follow = [];
+    // one line per customer: the newest unpaid try, and nobody who has paid since
+    for (const o of orders) {
+      if (paid(o) || o.status === 'claimed' || buyers.has(o.phone) || done.has(o.phone)) continue;
+      done.add(o.phone);
+      if (o.status !== 'awaiting_payment' && o.stage !== 'closed' && Date.now() - new Date(o.created_at) < FOLLOW_DAYS * DAY) follow.push(o);
+    }
+    const old = (a, b) => new Date(paidAt(a)) - new Date(paidAt(b));
+    return {check: orders.filter(o => o.status === 'claimed').sort(old), start: hasStage ? orders.filter(o => paid(o) && !o.stage).sort(old) : [], build: orders.filter(o => paid(o) && o.stage === 'building').sort(old), follow};
+  }
+
+  function message(o) {
+    const hi = `Namaste ${o.name} ji, this is Rovs Productions. `;
+    if (paid(o)) return hi + (o.stage === 'delivered' ? `How is the ${o.shop} app working for you?` : o.stage === 'building' ? `An update on your ${o.shop} app (order ${o.ref}): ` : `We have received your payment of ${inr(o.amount)} for the ${o.shop} app (order ${o.ref}). To begin, please send us your logo and shop photos.`);
+    if (o.status === 'claimed') return hi + `We are checking your payment for order ${o.ref}. Please send us the payment screenshot.`;
+    if (o.status === 'rejected') return hi + `We could not find the payment for order ${o.ref}. Please send us the payment screenshot so we can check.`;
+    return hi + `You started an order for the ${o.shop} app (${o.ref}), but the payment was not completed. Did you face any problem, or do you have a question?`;
+  }
+  const waBtn = o => `<a class="btn wa" href="https://wa.me/91${encodeURIComponent(o.phone)}?text=${encodeURIComponent(message(o))}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`;
+  const brief = o => [`${o.shop} (${kind(o)} app)`, `Order: ${o.ref}, ${inr(o.amount)}, ${state(o)}`, `Owner: ${o.name}`, `Phone: +91 ${o.phone}`, `Address: ${o.addr}`, o.geo && `Map: ${o.geo}`, o.insta && `Instagram: @${o.insta}`, `Features: ${(o.features || []).map(k => FL[k] || k).join(', ') || 'none chosen'}`, asked(o) && `Customer wrote: ${asked(o)}`, noteText(o) && `Our note: ${noteText(o)}`].filter(Boolean).join('\n');
+  const proof = o => o.utr ? `Find this UTR in your bank app<br><b>${esc(o.utr)}</b>` : 'No UTR given. Look for their screenshot on WhatsApp.';
+
+  /* ---------- server ---------- */
   async function call(path, opts = {}) {
-    const r = await fetch(API + path, {...opts, headers: {'content-type': 'application/json', ...(token ? {authorization: 'Bearer ' + token} : {})}, credentials: 'omit'});
-    if (r.status === 401 && path !== '/api/admin/login') { logout(); throw new Error('Session expired'); }
-    const ct = r.headers.get('content-type') || '';
-    const d = ct.includes('json') ? await r.json() : await r.text();
-    if (!r.ok) throw new Error(d.error || 'Request failed');
+    let r;
+    try { r = await fetch(API + path, {...opts, headers: {'content-type': 'application/json', ...(token ? {authorization: 'Bearer ' + token} : {})}, credentials: 'omit'}); }
+    catch (e) { throw new Error('Cannot reach the server. Check your internet and try again.'); }
+    if (r.status === 401 && path !== '/api/admin/login') { logout('Your login has ended. Please log in again.'); throw new Error('Please log in again.'); }
+    const d = (r.headers.get('content-type') || '').includes('json') ? await r.json() : await r.text();
+    if (!r.ok) throw new Error(d.error || 'That did not work. Please try again.');
     return d;
   }
-  setInterval(() => { const w = document.getElementById('who'); let n = ''; try { n = sessionStorage.getItem('rv_admin_name') || ''; } catch (e) {} if (w) w.textContent = n ? '👤 ' + n : ''; }, 1000);
-  function logout() { token = null; try { sessionStorage.removeItem('rv_admin'); } catch (e) {} clearInterval(timer); $('#app').hidden = true; $('#login').hidden = false; }
+  // changes go one at a time, so a note being saved and a button press cannot overwrite each other
+  let queue = Promise.resolve(), busy = 0;
+  function change(id, make) {
+    busy++;
+    const p = queue.then(async () => {
+      const u = await call('/api/admin/orders/' + id, {method: 'POST', body: JSON.stringify(make(orders.find(o => o.id === id)))});
+      orders = orders.map(o => o.id === id ? u : o); return u;
+    }).finally(() => { busy--; });
+    queue = p.catch(() => {}); return p;
+  }
+  async function load() {
+    if (busy || !token) return;
+    try {
+      const d = await call('/api/admin/orders'); if (busy || !token) return;
+      last = Date.now(); $('#off').hidden = true; hasStage = !!d.stages;
+      const s = JSON.stringify(d.orders); orders = d.orders;
+      if (s !== seen) { seen = s; render(); if (openId && !$('#dlg').contains(document.activeElement?.closest('textarea'))) detail(); }
+    } catch (e) { if (token) { $('#off').textContent = e.message + (last ? ' Showing orders from ' + when(last) + '.' : ''); $('#off').hidden = false; if (!last) $('#view').innerHTML = '<button class="btn" data-act="retry">Try again</button>'; } }
+    fresh();
+  }
+  const fresh = () => { $('#fresh').textContent = last ? 'Updated ' + ago(last) : ''; };
+
+  function start() { $('#login').hidden = true; $('#app').hidden = false; $('#view').innerHTML = '<div class="empty">Loading orders. This can take up to a minute.</div>'; seen = ''; last = 0; nav(); load(); clearInterval(timer); timer = setInterval(load, 30000); }
+  function logout(msg) { token = null; box.del('rv_admin'); box.del('rv_admin_name'); clearInterval(timer); orders = []; seen = ''; openId = null; if ($('#dlg').open) $('#dlg').close(); $('#dlg').innerHTML = ''; $('#view').innerHTML = ''; toastEl.remove(); $('#app').hidden = true; $('#login').hidden = false; $('#le').textContent = typeof msg === 'string' ? msg : ''; }
 
   $('#lf').addEventListener('submit', async e => {
-    e.preventDefault(); $('#le').textContent = ''; $('#lb').disabled = true; $('#lb').textContent = 'Checking… (server may take ~40s to wake)';
-    try {
-      const d = await call('/api/admin/login', {method: 'POST', body: JSON.stringify({phone: $('#lp').value, password: $('#lw').value})});
-      token = d.token; try { sessionStorage.setItem('rv_admin', token); sessionStorage.setItem('rv_admin_name', d.name || ''); } catch (e) {}
-      $('#lw').value = ''; start();
-    } catch (err) { $('#le').textContent = err.message === 'Failed to fetch' ? 'Cannot reach the server. Try again in a minute.' : err.message; }
-    finally { $('#lb').disabled = false; $('#lb').textContent = 'Log in'; }
+    e.preventDefault(); $('#le').textContent = ''; $('#lb').disabled = true; $('#lb').textContent = 'Logging in…';
+    const slow = setTimeout(() => { $('#lb').textContent = 'Server is waking up…'; }, 4000);
+    try { const d = await call('/api/admin/login', {method: 'POST', body: JSON.stringify({phone: $('#lp').value, password: $('#lw').value})}); token = d.token; box.set('rv_admin', token, $('#lk').checked); $('#lw').value = ''; start(); }
+    catch (err) { $('#le').textContent = err.message; }
+    finally { clearTimeout(slow); $('#lb').disabled = false; $('#lb').textContent = 'Log in'; }
   });
 
-  async function load() {
-    try { const d = await call('/api/admin/orders'); orders = d.orders; $('#sub').textContent = '· pays to ' + d.vpa; render(); } catch (e) { if (token) toast(e.message); }
+  /* ---------- pages ---------- */
+  function row(o, acts = '', extra = '') {
+    return `<article class="row" data-id="${esc(o.id)}"><button class="open" data-act="open"><strong>${esc(o.shop)}</strong><span class="amt" style="color:inherit">${inr(o.amount)}</span><span>${esc(o.name)}, ${esc(kind(o))}</span><span class="st ${css(o)}">${esc(state(o))}</span><span>${ago(paid(o) ? paidAt(o) : o.claimed_at || o.created_at)}</span></button>${extra}${acts ? `<div class="acts">${acts}</div>` : ''}</article>`;
   }
-  function start() { $('#login').hidden = true; $('#app').hidden = false; load(); clearInterval(timer); timer = setInterval(load, 30000); }
-
+  const section = (title, help, list, draw) => list.length ? `<section class="sec"><h2>${title} <b>${list.length}</b></h2><p>${help}</p><div class="list">${list.map(draw).join('')}</div></section>` : '';
   function render() {
-    const today = new Date().toDateString();
-    const ver = orders.filter(o => o.status === 'verified');
-    $('#stats').innerHTML = [
-      [orders.filter(o => o.status === 'claimed').length, 'Need payment check'],
-      [inr(orders.filter(o => o.status === 'claimed').reduce((s, o) => s + Number(o.amount), 0)), 'Waiting to confirm'],
-      [ver.length, 'Verified orders'],
-      [inr(ver.reduce((s, o) => s + Number(o.amount), 0)), 'Verified revenue'],
-      [orders.filter(o => new Date(o.created_at).toDateString() === today).length, 'Orders today'],
-      [orders.filter(o => (o.events || []).some(e => e.type === 'reported_failed')).length, 'Had a failed attempt'],
-      [orders.length, 'All checkouts'],
-    ].map(([v, l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-    $('#filters').innerHTML = Object.entries(ST).map(([k, v]) => `<button class="pill" data-f="${k}" aria-pressed="${k === filter}">${v} ${k === 'all' ? orders.length : orders.filter(o => o.status === k).length}</button>`).join(' ');
-    const q = $('#q').value.trim().toLowerCase();
-    const rows = orders.filter(o => (filter === 'all' || o.status === filter) && (!q || [o.shop, o.name, o.phone, o.ref, o.utr, o.rzp_payment_id, String(o.amount), o.addr].join(' ').toLowerCase().includes(q)));
-    const pays = orders.filter(o => o.claimed_at || o.rzp_payment_id || o.utr || o.screenshot).sort((a, b) => ((b.status === 'claimed') - (a.status === 'claimed')) || (new Date(b.claimed_at || b.created_at) - new Date(a.claimed_at || a.created_at)));
-    $('#tx tbody').innerHTML = pays.length ? pays.map(o => `<tr data-id="${esc(o.id)}"><td>${when(o.claimed_at || o.created_at)}</td><td>${esc(o.ref)}</td><td>${esc(o.shop)}<br><small>+91 ${esc(o.phone)}</small></td><td><b>${inr(o.amount)}</b></td><td class="utr">${o.rzp_payment_id ? 'Razorpay ' + esc(o.rzp_payment_id) : o.utr ? esc(o.utr) : o.screenshot ? 'screenshot' : '—'}</td><td><span class="badge s-${esc(o.status)}">${esc(ST[o.status] || o.status)}</span></td><td>${o.status === 'claimed' ? `<button class="btn ok" data-act="verified">✓ Paid</button> <button class="btn no" data-act="rejected">✗</button>` : ''}</td></tr>`).join('') : `<tr><td colspan="7" class="empty">No payments reported yet.</td></tr>`;
-    document.title = (orders.filter(o => o.status === 'claimed').length ? `(${orders.filter(o => o.status === 'claimed').length}) ` : '') + 'Rovs admin';
-    $('#list').innerHTML = rows.length ? rows.map(card).join('') : `<div class="empty">No orders here yet.</div>`;
+    const g = groups(), n = g.check.length + g.start.length;
+    document.title = (n ? `(${n}) ` : '') + 'Rovs admin';
+    $('#find').hidden = tab !== 'all';
+    if (tab === 'todo') {
+      $('#view').innerHTML = (section('Check payment', 'They say they paid. Confirm the money reached your bank.', g.check, o => row(o, `<button class="btn main" data-act="paid">Money received</button><button class="btn danger" data-act="notpaid">Not received</button>`, `<div class="proof">${proof(o)}</div>`))
+        + section('Start work', 'Paid. Message them, then start the app.', g.start, o => row(o, waBtn(o) + `<button class="btn main" data-act="stage" data-v="building">Start building</button>`))
+        + section('Building now', 'Mark it delivered when the client has the app.', g.build, o => row(o, waBtn(o) + `<button class="btn main" data-act="stage" data-v="delivered">Mark delivered</button>`))
+        + section('Follow up', `Filled the form in the last ${FOLLOW_DAYS} days but did not pay.`, g.follow, o => row(o, waBtn(o) + (hasStage ? `<button class="btn" data-act="stage" data-v="closed">Not interested</button>` : ''))))
+        || `<div class="empty"><b>Nothing to do right now</b>New orders will show up here.</div>`;
+    } else if (tab === 'all') {
+      const F = {all: ['All', () => true], paid: ['Paid', paid], check: ['To check', o => o.status === 'claimed'], unpaid: ['Not paid', o => !paid(o) && o.status !== 'claimed']};
+      $('#chips').innerHTML = Object.entries(F).map(([k, [l, t]]) => `<button data-f="${k}" aria-pressed="${k === filter}">${l} ${orders.filter(t).length}</button>`).join('');
+      const q = $('#q').value.trim().toLowerCase(), digits = q.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+      const list = orders.filter(o => F[filter][1](o) && (!q || [o.shop, o.name, o.ref, o.utr, o.rzp_payment_id, o.amount, o.addr, o.insta, o.admin_note, kind(o)].join(' ').toLowerCase().includes(q) || (digits.length > 3 && o.phone.includes(digits))));
+      $('#view').innerHTML = list.length ? `<div class="list">${list.map(o => row(o)).join('')}</div>` : `<div class="empty">${q ? 'No order matches your search.' : 'No orders here yet.'}</div>`;
+    } else {
+      const p = orders.filter(paid).sort((a, b) => new Date(paidAt(b)) - new Date(paidAt(a))), sum = l => l.reduce((s, o) => s + Number(o.amount), 0);
+      const mon = d => new Date(d).toLocaleDateString('en-IN', {month: 'long', year: 'numeric'}), months = new Map();
+      p.forEach(o => { const m = mon(paidAt(o)); months.set(m, [...(months.get(m) || []), o]); });
+      $('#view').innerHTML = `<div class="sum"><div><span>Received this month</span><b>${inr(sum(months.get(mon(Date.now())) || []))}</b></div><div><span>Received in total</span><b>${inr(sum(p))}</b></div></div>`
+        + (p.length ? `<section class="sec"><table><thead><tr><th>Month</th><th>Orders</th><th>Received</th></tr></thead><tbody>${[...months].map(([m, l]) => `<tr><td>${m}</td><td>${l.length}</td><td>${inr(sum(l))}</td></tr>`).join('')}</tbody></table></section><section class="sec"><h2>Payments</h2><p>Newest first.</p><div class="list">${p.map(o => row(o)).join('')}</div></section>` : '<div class="empty">No payments yet.</div>')
+        + `<div class="foot" style="margin-top:16px"><button class="btn" data-act="csv">Download for Excel</button></div>`;
+    }
   }
-  function attemptsLine(o) {
-    const a = Array.isArray(o.attempts) ? o.attempts : [];
-    if (!a.length) return 'No UPI app opened yet';
-    return 'Opened UPI: ' + a.map(x => `${x.app || 'upi'} · ${when(x.at)}`).join('  ·  ');
+  function nav() { document.querySelectorAll('[data-tab]').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); }
+
+  /* ---------- one order ---------- */
+  function detail() {
+    const o = orders.find(x => x.id === openId); if (!o) return;
+    const d = $('#dlg'), y = d.scrollTop, li = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
+    const log = [...(o.events || []), ...(o.attempts || []).map(x => ({t: x.at, type: 'open_app', detail: x.app}))].sort((a, b) => a.t < b.t ? 1 : -1);
+    d.innerHTML = `<div class="dh"><span>${esc(o.ref)}</span><button class="btn" data-act="close">Close</button></div><div class="db" data-id="${esc(o.id)}">
+      <h2 id="dt">${esc(o.shop)}</h2><p class="sub">${esc(o.name)}, ${esc(kind(o))} app</p>
+      <div class="big"><b>${inr(o.amount)}</b><span class="st ${css(o)}" style="font-weight:600">${esc(state(o))}</span></div>
+      ${o.status === 'claimed' ? `<div class="proof">${proof(o)}</div>` : ''}
+      <div class="acts">${waBtn(o)}<a class="btn" href="tel:+91${esc(o.phone)}">Call</a><button class="btn" data-act="copy">Copy details</button></div>
+      ${paid(o) && hasStage ? `<h3>Where is the app?</h3><div class="steps">${[['', 'Not started'], ['building', 'Building'], ['delivered', 'Delivered']].map(([v, l]) => `<button data-act="stage" data-v="${v}" aria-pressed="${(o.stage || '') === v}">${l}</button>`).join('')}</div>` : ''}
+      <h3>Private note</h3><textarea id="note" maxlength="350" aria-label="Private note" placeholder="Only your team sees this">${esc(noteText(o))}</textarea><p class="saved" id="saved" role="status">Saves by itself</p>
+      <h3>Order details</h3><dl>
+        ${li('Features', esc((o.features || []).map(k => FL[k] || k).join(', ') || 'None chosen'))}
+        ${li('Customer wrote', esc(asked(o)))}
+        ${li('Phone', '+91 ' + esc(o.phone))}
+        ${li('Address', esc(o.addr) + (/^https:\/\/maps\.google\.com\//.test(o.geo || '') ? ` <a href="${esc(o.geo)}" target="_blank" rel="noopener noreferrer">Open map</a>` : ''))}
+        ${li('Instagram', o.insta ? `<a href="https://instagram.com/${encodeURIComponent(o.insta)}" target="_blank" rel="noopener noreferrer">@${esc(o.insta)}</a>` : '')}
+        ${li('Ordered', when(o.created_at))}
+        ${li('Paid', paid(o) ? when(paidAt(o)) : '')}
+        ${li('Payment ID', o.rzp_payment_id ? 'Razorpay ' + esc(o.rzp_payment_id) : o.utr ? 'UTR ' + esc(o.utr) : '')}
+      </dl>
+      <h3>Payment</h3><div class="acts" style="margin-top:0">${o.rzp_payment_id && paid(o) ? '<p class="sub">Confirmed by Razorpay.</p>' : paid(o) ? '<button class="btn" data-act="recheck">Mark as not checked</button>' : `<button class="btn" data-act="paid">Money received</button>${o.status === 'claimed' ? '<button class="btn danger" data-act="notpaid">Not received</button>' : ''}`}${!paid(o) && o.status !== 'claimed' && hasStage ? `<button class="btn" data-act="stage" data-v="${o.stage === 'closed' ? '' : 'closed'}">${o.stage === 'closed' ? 'Put back in Follow up' : 'Not interested'}</button>` : ''}</div>
+      <details><summary>History</summary><ul>${noteTags(o).map(t => `<li>${esc(t.trim().slice(1, -1).replace('verified', 'Marked received').replace('rejected', 'Marked not received').replace(/claimed|awaiting_payment/, 'Marked not checked'))}</li>`).join('')}${log.map(e => `<li>${esc(when(e.t))}: ${esc(EV[e.type] || e.type)}${e.detail ? ', ' + esc(e.detail) : ''}</li>`).join('')}</ul></details></div>`;
+    d.scrollTop = y;
   }
-  function card(o) {
-    const f = (o.features || []).map(k => `<span class="chip">${esc(FL[k] || k)}</span>`).join('') || '<span class="match">No features selected</span>';
-    const wa = `https://wa.me/91${encodeURIComponent(o.phone)}?text=${encodeURIComponent(`Namaste ${o.name} ji, Rovs Productions here about your app order ${o.ref}.`)}`;
-    return `<article class="card" data-id="${esc(o.id)}">
-      <div class="top"><div class="shop">${esc(o.shop)} <span class="match">· ${esc(o.ref)}</span></div><span class="badge s-${esc(o.status)}">${esc(ST[o.status] || o.status)}</span>
-        <div class="amt">${inr(o.amount)}<small>${Number(o.base_amount) !== Number(o.amount) ? 'exact amount to match' : ''}</small></div></div>
-        <div class="match">${attemptsLine(o)}</div>
-        <div class="grid">
-          <div><span>Owner</span><b>${esc(o.name)}</b></div>
-        <div><span>WhatsApp</span><b>+91 ${esc(o.phone)}</b></div>
-        <div><span>UTR / proof</span><b class="utr">${o.rzp_payment_id ? 'Razorpay ' + esc(o.rzp_payment_id) : o.utr ? esc(o.utr) : o.screenshot ? 'Screenshot on WhatsApp' : '—'}</b></div>
-        <div><span>Created · Paid claim</span><b>${when(o.created_at)} · ${when(o.claimed_at)}</b></div>
-        <div><span>Address</span><b>${esc(o.addr)}${o.geo ? ` · <a href="${esc(o.geo)}" target="_blank" rel="noopener noreferrer">map</a>` : ''}</b></div>
-        <div><span>Instagram</span><b>${o.insta ? `<a href="https://instagram.com/${encodeURIComponent(o.insta)}" target="_blank" rel="noopener noreferrer">@${esc(o.insta)}</a>` : '—'}</b></div>
-        <div><span>Method</span><b>${esc(o.method || '—')}${o.verified_at ? ' · verified ' + when(o.verified_at) : ''}</b></div>
-      </div>
-      <div><div class="match" style="margin-bottom:6px;font-weight:800">FEATURES WANTED</div><div class="chips">${f}</div></div>
-      ${(() => { const ev = [...(o.events || []), ...(o.attempts || []).map(x => ({t: x.at, type: 'open_app', detail: x.app}))].sort((x, y) => x.t < y.t ? -1 : 1); return ev.length ? `<details class="tl"><summary>Payment activity (${ev.length})</summary><ul>${ev.slice().reverse().map(e => `<li><b>${esc(new Date(e.t).toLocaleTimeString('en-IN', {hour: 'numeric', minute: '2-digit', second: '2-digit'}))}</b> ${esc(EV[e.type] || e.type)}${e.detail ? ' · ' + esc(e.detail) : ''}</li>`).join('')}</ul></details>` : ''; })()}
-      ${o.notes ? `<div class="notes"><b>Customer notes:</b> ${esc(o.notes)}</div>` : ''}
-      <div class="acts">
-        ${o.status !== 'verified' ? `<button class="btn ok" data-act="verified">✓ Mark paid</button>` : `<button class="btn ghost" data-act="claimed">Undo verify</button>`}
-        ${o.status !== 'rejected' ? `<button class="btn no" data-act="rejected">Not received</button>` : ''}
-        <a class="btn wa" href="${wa}" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        <input class="note-in" placeholder="Private note (e.g. matched in bank)" value="${esc(o.admin_note || '')}" maxlength="500"><button class="btn ghost" data-act="note">Save note</button>
-      </div>
-    </article>`;
+  function openOrder(id) { openId = id; detail(); $('#dlg').showModal(); $('#dlg').scrollTop = 0; history.pushState({order: 1}, ''); }
+  async function saveNote() {
+    const n = $('#note'), id = openId; if (!n || !id) return;
+    const v = n.value.trim(); if (v === noteText(orders.find(o => o.id === id))) return;
+    $('#saved').textContent = 'Saving…';
+    try { await change(id, o => ({admin_note: (v + noteTags(o).join('')).trim()})); if (openId === id && $('#saved')) $('#saved').textContent = 'Saved'; }
+    catch (e) { if (openId === id && $('#saved')) $('#saved').textContent = 'Not saved. ' + e.message; else toast('Note not saved. ' + e.message); }
   }
-  $('#list').addEventListener('click', async e => {
-    const b = e.target.closest('[data-act]'); if (!b) return; const c = b.closest('.card'), id = c.dataset.id, act = b.dataset.act;
-    if (act === 'rejected' && !confirm('Mark this payment as NOT received? The customer will see it on their status screen.')) return;
-    const body = act === 'note' ? {admin_note: c.querySelector('.note-in').value} : {status: act, admin_note: c.querySelector('.note-in').value};
-    b.disabled = true;
-    try { const u = await call('/api/admin/orders/' + id, {method: 'POST', body: JSON.stringify(body)}); orders = orders.map(o => o.id === id ? u : o); render(); toast(act === 'note' ? 'Note saved' : 'Updated'); }
-    catch (err) { toast(err.message); b.disabled = false; }
-  });
-  $('#tx').addEventListener('click', async e => {
-    const b = e.target.closest('[data-act]'); if (!b) return; const id = b.closest('tr').dataset.id, act = b.dataset.act;
-    if (act === 'rejected' && !confirm('Mark this payment as NOT received?')) return;
-    b.disabled = true;
-    try { const u = await call('/api/admin/orders/' + id, {method: 'POST', body: JSON.stringify({status: act})}); orders = orders.map(o => o.id === id ? u : o); render(); toast('Updated'); }
-    catch (err) { toast(err.message); b.disabled = false; }
-  });
-  $('#filters').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
-  $('#q').addEventListener('input', render);
-  $('#rf').addEventListener('click', () => { load(); toast('Refreshed'); });
-  $('#lo').addEventListener('click', logout);
-  $('#exp').addEventListener('click', async () => {
-    try { const csv = await call('/api/admin/export.csv'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'})); a.download = 'rovs-orders.csv'; document.body.appendChild(a); a.click(); a.remove(); }
+  let noteT;
+  $('#dlg').addEventListener('input', e => { if (e.target.id === 'note') { $('#saved').textContent = 'Typing…'; clearTimeout(noteT); noteT = setTimeout(saveNote, 900); } });
+  $('#dlg').addEventListener('change', e => { if (e.target.id === 'note') { clearTimeout(noteT); saveNote(); } });
+  $('#dlg').addEventListener('cancel', e => { e.preventDefault(); shut(); });
+  $('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg') shut(); });
+  // the phone's Back button closes the order instead of leaving the page
+  const shut = () => { if (history.state?.order) history.back(); else hide(); };
+  const hide = () => { if (!openId) return; clearTimeout(noteT); saveNote(); openId = null; $('#dlg').close(); render(); };
+  addEventListener('popstate', hide);
+
+  /* ---------- buttons ---------- */
+  let tT;
+  function toast(m, undo) {
+    // an open dialog blocks clicks on everything outside it, so the message moves inside
+    const t = toastEl, b = t.querySelector('button'); t.querySelector('span').textContent = m; b.hidden = !undo; b.onclick = undo ? () => { t.hidePopover(); undo(); } : null;
+    if (t.isConnected) t.hidePopover(); ($('#dlg').open ? $('#dlg') : document.body).append(t); t.showPopover(); clearTimeout(tT); tT = setTimeout(() => { if (t.isConnected) t.hidePopover(); }, undo ? 7000 : 3500);
+  }
+  async function set(id, body, msg, back) {
+    try { await change(id, () => body); render(); if (openId === id) detail(); toast(msg, back && (() => set(id, back, 'Undone'))); }
     catch (e) { toast(e.message); }
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const act = b.dataset.act, id = b.closest('[data-id]')?.dataset.id, o = orders.find(x => x.id === id);
+    if (act === 'retry') return start();
+    if (act === 'close') return shut();
+    if (act === 'open') return openOrder(id);
+    if (act === 'copy') { try { await navigator.clipboard.writeText(brief(o)); toast('Order details copied'); } catch (x) { toast('Could not copy on this browser.'); } return; }
+    if (act === 'csv') { try { const c = await call('/api/admin/export.csv'), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + c], {type: 'text/csv'})); a.download = 'rovs-orders.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); } catch (x) { toast(x.message); } return; }
+    if (!o) return;
+    if (act === 'paid' && o.status !== 'claimed' && !confirm(`${o.shop} has not reported a payment. Are you sure ${inr(o.amount)} reached your bank?`)) return;
+    if (act === 'notpaid' && !confirm(`Mark ${inr(o.amount)} from ${o.shop} as not received? The customer will see this on their order page.`)) return;
+    b.disabled = true;
+    if (act === 'stage') { const v = b.dataset.v; await set(id, {stage: v}, {building: 'Moved to Building now', delivered: 'Marked delivered', closed: 'Removed from Follow up', '': paid(o) ? 'Marked not started' : 'Back in Follow up'}[v], {stage: o.stage || ''}); }
+    if (act === 'paid') await set(id, {status: 'verified'}, 'Payment confirmed', ['claimed', 'rejected'].includes(o.status) ? {status: o.status} : {status: 'awaiting_payment'});
+    if (act === 'notpaid') await set(id, {status: 'rejected'}, 'Marked not received', {status: 'claimed'});
+    if (act === 'recheck') await set(id, {status: 'claimed'}, 'Moved back to Check payment', {status: 'verified'});
+    b.disabled = false;
   });
-  if (token) start();
+  document.querySelector('nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { tab = b.dataset.tab; nav(); if (last) render(); scrollTo(0, 0); } });
+  $('#chips').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; render(); } });
+  $('#q').addEventListener('input', render);
+  $('#lo').addEventListener('click', logout);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && token) load(); });
+  setInterval(fresh, 30000);
+  if (token) start(); else fetch(API + '/api/health', {credentials: 'omit'}).catch(() => {}); // wakes the sleeping server while the PIN is typed
 })();
 </script>
 </body>
