@@ -810,12 +810,12 @@ h1,h2,h3{color:#eef0f3}
         <div class="loc-row"><button type="button" class="mini" id="bLoc"><svg><use href="#pin"/></svg>Add Google Maps pin</button><span id="locOut" class="loc-out" aria-live="polite"></span></div>
         <label class="fld"><span>Instagram (optional)</span><div class="pre"><b>@</b><input id="iInsta" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="yourshop"></div></label>
         <div class="logo-note"><svg><use href="#img"/></svg><div><b>Logo later on WhatsApp</b>After pay, the chat opens with your details filled — just attach logo + photos.</div></div>
-        <span style="display:block;font-size:12px;font-weight:800;letter-spacing:.06em;color:#454c57;margin-bottom:6px" hidden>Pay amount</span>
-        <div class="amt-opts" role="radiogroup" aria-label="Amount" hidden>
+        <span style="display:block;font-size:12px;font-weight:800;letter-spacing:.06em;color:#454c57;margin-bottom:6px">Pay amount</span>
+        <div class="amt-opts" role="radiogroup" aria-label="Amount">
           <button type="button" class="amt-opt" role="radio" aria-checked="true" data-amt="full"><b>₹8,000</b><small>Full offer price ✓</small></button>
           <button type="button" class="amt-opt" role="radio" aria-checked="false" data-amt="other"><b>Other</b><small>Only if we agreed</small></button>
         </div>
-        <label class="fld" id="fAmt" hidden><span>Enter amount</span><div class="pre"><b>₹</b><input id="iAmt" type="text" inputmode="decimal" maxlength="9" placeholder="e.g. 2500"></div><em>Enter an amount between ₹1 and ₹8,000</em></label>
+        <label class="fld" id="fAmt" hidden><span>Enter amount</span><div class="pre"><b>₹</b><input id="iAmt" type="text" inputmode="decimal" maxlength="9" placeholder="e.g. 6000"></div></label>
         <button type="submit" hidden></button>
       </form>
 
@@ -926,7 +926,6 @@ h1,h2,h3{color:#eef0f3}
           <ol>
             <li>Use <b>option 1</b>: copy the UPI ID and pay with <b>Pay UPI ID</b> in GPay / PhonePe. This works when links are blocked.</li>
             <li>Or scan a QR without amount and type the amount yourself. <button type="button" class="mini" id="fQr">Show that QR</button></li>
-            <li>First payment to a new person is sometimes capped at ₹2,000 by banks. <button type="button" class="mini" id="fSplit">Pay ₹2,000 now</button></li>
             <li>Still stuck? <a id="fWa" target="_blank" rel="noopener">WhatsApp us</a> and we'll help.</li>
           </ol>
           <small>If money left your account but the payment failed, UPI returns it automatically in 1–3 working days.</small>
@@ -1059,6 +1058,7 @@ h1,h2,h3{color:#eef0f3}
 
   /* ===== checkout ===== */
   const co = $('#co'), st = [null, $('#st1'), $('#stF'), $('#st2'), $('#st3')], bNext = $('#bNext'), bBack = $('#bBack');
+  let MIN = 5000, testKey; // smallest "Other" amount; the private test link lowers it to ₹1
   let step = 1, amount = PRICE, amtMode = 'full', lastFocus = null, launched = false;
   const order = { ref: store.get('rp_ref') || ('RP' + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2,4).toUpperCase()) };
   store.set('rp_ref', order.ref);
@@ -1145,7 +1145,7 @@ h1,h2,h3{color:#eef0f3}
     const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]; setTab(n.id); n.focus();
   });
 
-  const curAmount = () => { if (amtMode !== 'other') return PRICE; const v = parseFloat($('#iAmt').value); return v >= 1 && v <= PRICE ? Math.round(v * 100) / 100 : amount; };
+  const curAmount = () => { if (amtMode !== 'other') return PRICE; return Math.min(PRICE, Math.max(MIN, Math.round((parseFloat($('#iAmt').value) || 0) * 100) / 100)); };
   const refresh = () => {
     if (step === 1) amount = curAmount();
     const a = inr(amount), n = note();
@@ -1222,6 +1222,7 @@ h1,h2,h3{color:#eef0f3}
     $('#fAmt').hidden = amtMode !== 'other'; if (amtMode === 'other') $('#iAmt').focus(); refresh();
   }));
   $('#iAmt').addEventListener('input', e => { let v = e.target.value.replace(/[^\d.]/g, ''); const p = v.split('.'); if (p.length > 2) v = p[0] + '.' + p.slice(1).join(''); if (p[1] && p[1].length > 2) v = p[0] + '.' + p[1].slice(0,2); e.target.value = v; $('#fAmt').classList.remove('err'); refresh(); });
+  $('#iAmt').addEventListener('change', e => { e.target.value = String(curAmount()); refresh(); });
   $('#iPhone').addEventListener('input', e => { let d = e.target.value.replace(/\D/g, ''); if (d.length > 10) d = d.replace(/^(?:91|0)/, ''); e.target.value = d.slice(0,10); $('#fPhone').classList.remove('err'); });
   ['Name','Shop','Addr'].forEach(k => $('#i'+k).addEventListener('input', () => $('#f'+k).classList.remove('err')));
   $('#iShop').addEventListener('input', refresh);
@@ -1234,8 +1235,7 @@ h1,h2,h3{color:#eef0f3}
     if (!/^[6-9]\d{9}$/.test($('#iPhone').value)) bad('#fPhone', '#iPhone');
     if ($('#iAddr').value.trim().length < 5) bad('#fAddr', '#iAddr');
     if (amtMode === 'other') {
-      const v = parseFloat($('#iAmt').value);
-      if (!(v >= 1 && v <= PRICE)) bad('#fAmt', '#iAmt'); else amount = Math.round(v * 100) / 100;
+      amount = curAmount(); $('#iAmt').value = String(amount);
     } else amount = PRICE;
     if (firstBad) firstBad.focus();
     return ok;
@@ -1327,7 +1327,7 @@ h1,h2,h3{color:#eef0f3}
     bNext.classList.add('busy'); bNext.innerHTML = 'Creating secure order…';
     try {
       const d = await api('/api/orders', {method: 'POST', body: JSON.stringify({shop: $('#iShop').value, name: $('#iName').value, phone: $('#iPhone').value, addr: $('#iAddr').value,
-        insta: $('#iInsta').value, geo, features: feats(), notes: $('#iNotes').value, amount: amtMode === 'other' ? amount : undefined})});
+        insta: $('#iInsta').value, geo, features: feats(), notes: $('#iNotes').value, amount: amtMode === 'other' ? amount : undefined, testKey})});
       Object.assign(srv, {id: d.id, token: d.token, expiresAt: d.expiresAt});
       order.ref = d.ref; amount = d.amount; $('#sRef').textContent = d.ref; $('#dRef').textContent = d.ref; store.set('rp_ref', d.ref);
       $('#exactNote').hidden = false; show(3); startTimer(); drawQR();
@@ -1509,7 +1509,6 @@ h1,h2,h3{color:#eef0f3}
   $('#askNot').addEventListener('click', () => { $('#askBox').hidden = true; });
   $('#askYes').addEventListener('click', () => show(4));
   $('#fQr').addEventListener('click', () => { setSimple(true); setTab('tQr'); $('#pnQr').scrollIntoView({behavior: 'smooth', block: 'nearest'}); });
-  $('#fSplit').addEventListener('click', () => { amtMode = 'other'; amount = 2000; $('#iAmt').value = '2000'; $$('.amt-opt').forEach(o => o.setAttribute('aria-checked', o.dataset.amt === 'other')); $('#fAmt').hidden = false; setSimple(false); srv.id = null; srv.token = null; createOrder(); toast('Amount set to ₹2,000'); });
   $('#iUtr').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12); $('#fUtr').classList.remove('err'); $('#fUtr').classList.toggle('ok', e.target.value.length === 12); if (step === 4) refreshSum(); });
   $('#iShot').addEventListener('change', () => { $('#fUtr').classList.remove('err'); if (step === 4) refreshSum(); });
   function confetti() {
@@ -1536,9 +1535,10 @@ h1,h2,h3{color:#eef0f3}
   if (window.visualViewport) { const vv = visualViewport, fit = () => co.style.setProperty('--vvh', vv.height + 'px'); vv.addEventListener('resize', fit); fit(); }
   /* Private test link (?t=key): opens checkout at ₹1. Only the key's hash is kept here because this repo is public. */
   const tKey = new URLSearchParams(location.search).get('t');
-  if (tKey && !location.hash && window.crypto && crypto.subtle) crypto.subtle.digest('SHA-256', new TextEncoder().encode(tKey)).then(d => {
+  if (tKey && window.crypto && crypto.subtle) crypto.subtle.digest('SHA-256', new TextEncoder().encode(tKey)).then(d => {
     if ([...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join('') !== '5cdb83699feb0e0f33c36baf18b1938fca7ca1b2cbc659155fc0b580d816c630') return;
-    openCo(); $('.amt-opts').hidden = false; $('.amt-opt[data-amt="other"]').click(); $('#iAmt').value = '1'; refresh();
+    MIN = 1; testKey = tKey; if (location.hash) return;
+    openCo(); $('.amt-opt[data-amt="other"]').click(); $('#iAmt').value = '1'; refresh();
   }).catch(() => {});
   if (location.hash === '#buy' || location.hash === '#pay') setTimeout(async () => {
     try {
@@ -1548,7 +1548,7 @@ h1,h2,h3{color:#eef0f3}
         $('#iShop').value = s.shop || ''; $('#iName').value = s.name || ''; $('#iPhone').value = s.phone || '';
         $('#iAddr').value = s.addr || ''; $('#iInsta').value = s.insta || ''; $('#iNotes').value = s.notes || '';
         $$('.feat-chip').forEach(c => c.setAttribute('aria-checked', (s.feats || []).includes(c.dataset.f)));
-        amtMode = s.amtMode || 'full'; amount = s.amount || PRICE; order.ref = s.ref || order.ref;
+        amtMode = s.amtMode || 'full'; amount = s.amount || PRICE; if (amtMode === 'other') { $('#iAmt').value = String(amount); $('#fAmt').hidden = false; $$('.amt-opt').forEach(o => o.setAttribute('aria-checked', o.dataset.amt === 'other')); } order.ref = s.ref || order.ref;
         const expired = s.expiresAt && new Date(s.expiresAt).getTime() <= Date.now();
         openCo();
         if (s.id && s.token && !expired) {
